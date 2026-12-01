@@ -1,79 +1,214 @@
+
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyCar - דף הבית</title>
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
 </head>
+
 <body>
-    <header>
-    <h2>MyCar</h2>
-    <nav>
-        <a href="index.html">דף הבית</a>
-        <a href="expenses.html">הוצאות הרכב</a>
-        <a href="maintenance.html">תחזוקה ותזכורות</a>
-        <a href="passport.html">תיק הרכב</a>
-    </nav>
-</header>
-<main>
-    <header>
-        <h1>דף הבית</h1>
-        <p>כל מה שצריך כדי לנהל את הרכב שלך במקום אחד.</p>
-        <p>שלום <span id="user-name"></span></p>
+
+    <header class="main-header">
+        <div class="logo">
+            <div class="logo-icon">
+                <i data-lucide="car-front"></i>
+            </div>
+            <div>
+                <h2>MyCar</h2>
+                <span>ניהול הרכב שלי</span>
+            </div>
+        </div>
+
+        <nav class="main-nav">
+            <a href="index.html" class="active">
+                <i data-lucide="house"></i>
+                דף הבית
+            </a>
+            <a href="expenses.html">
+                <i data-lucide="database"></i>
+                הוצאות הרכב
+            </a>
+            <a href="maintenance.html">
+                <i data-lucide="wrench"></i>
+                תחזוקה ותזכורות
+            </a>
+            <a href="passport.html">
+                <i data-lucide="file-text"></i>
+                תיק הרכב
+            </a>
+        </nav>
+
+        <div class="header-actions">
+            <button type="button" class="logout-button">
+                התנתקות
+                <i data-lucide="log-out"></i>
+            </button>
+        </div>
     </header>
-    <section>
-    <h2>פרטי הרכב </h2>
-    <p>יצרן <span id="car-make"></span></p>
-    <p>דגם <span id="car-model"></span></p>
-    <p>שנת ייצור <span id="car-year"></span></p>
-    <p>מספר רישוי <span id="car-number"></span></p>
-    <p>קילומטראז׳ <span id="car-kilometers"></span></p>
-    <button type="button">עריכת פרטי הרכב</button>
-    </section>
-    <section>
-    <h2>נהגים משויכים</h2>
-    <h3>הנהגים המורשים ברכב</h3>
-    <button type="button">ניהול נהגים</button>
-    <ul id="drivers-list">
-    </ul>
-    </section>
-    <section>
-    <h2>סיכום הוצאות החודש</h2>
-    <p>   
-        <span id="expenses-month"></span>
-    </p>
-    <p>
-        סה"כ החודש <span id="monthly-expenses"></span>
-    </p>
-    <h3>פירוט הוצאות לפי קטגוריה</h3>
-    <ul id="expense-categories-list">
-    </ul>
-    </section>
-    <section>
-    <h2>היתרה האישית שלי</h2>
-    <p>סיכום החובות והזיכויים בינך לבין שותפי הרכב.</p>
-    <p>חייבים לך <span id="owed-to-me"></span></p>
-    <p>עליי להחזיר <span id="i-owe"></span></p>
-    <p>מאזן נטו <span id="net-balance"></span></p>
-    <h3>מי חייב למי </h3>
-    <ul id="drivers-balances-list">
-    </ul>
-    </section>
-    <section>
-    <h2>תזכורות קרובות</h2>
-    <p>המשימות הבאות שמחכות לטיפול.</p>
-    <ul id="upcoming-reminders-list">
-    </ul>
-    </section>
-    <section>
-    <h2>פעולות מהירות</h2>
-    <a href="expenses.html">הוספת הוצאה</a>
-    <a href="maintenance.html">מעבר לתחזוקה</a>
-    </section>
-</main>
-<footer>
-    <p>MyCar - ניהול הרכב שלך במקום אחד</p>
-</footer>
+
+    <main>
+
+        <header class="page-heading">
+            <h1>דף הבית</h1>
+            <p>כל מה שצריך כדי לנהל את הרכב שלך במקום אחד.</p>
+            <p class="welcome-message">
+                שלום <span id="user-name"></span>
+            </p>
+        </header>
+
+        <div class="dashboard-grid">
+
+            <section class="car-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>פרטי הרכב</h2>
+                        <p>המידע המרכזי על הרכב שלך</p>
+                    </div>
+                    <div class="card-icon">
+                        <i data-lucide="car-front"></i>
+                    </div>
+                </div>
+
+                <div class="car-details">
+                    <p>יצרן ודגם <span id="car-make-model"></span></p>
+                    <p>שנת ייצור <span id="car-year"></span></p>
+                    <p>מספר רישוי <span id="car-number"></span></p>
+                    <p>קילומטראז׳ <span id="car-kilometers"></span></p>
+                </div>
+
+                <button type="button" class="secondary-button">
+                    עריכת פרטי הרכב
+                </button>
+            </section>
+
+            <section class="drivers-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>נהגים משויכים</h2>
+                        <p>הנהגים המורשים ברכב</p>
+                    </div>
+                    <div class="card-icon">
+                        <i data-lucide="user-round"></i>
+                    </div>
+                </div>
+
+                <ul id="drivers-list"></ul>
+
+                <button type="button" class="secondary-button">
+                    ניהול נהגים
+                </button>
+            </section>
+
+            <section class="expenses-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>סיכום הוצאות החודש</h2>
+                        <p id="expenses-month"></p>
+                    </div>
+                    <div class="card-icon">
+                        <i data-lucide="wallet"></i>
+                    </div>
+                </div>
+
+                <div class="monthly-total">
+                    <p>סה"כ החודש</p>
+                    <span id="monthly-expenses"></span>
+                </div>
+
+                <h3>פירוט הוצאות לפי קטגוריה</h3>
+
+                <ul id="expense-categories-list"></ul>
+            </section>
+
+            <section class="balance-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>היתרה האישית שלי</h2>
+                        <p>סיכום החובות והזיכויים בינך לבין שותפי הרכב</p>
+                    </div>
+                    <div class="card-icon">
+                        <i data-lucide="coins"></i>
+                    </div>
+                </div>
+
+                <div class="balance-summary">
+
+                    <div class="balance-item owed-card">
+                        <p>חייבים לי</p>
+                        <span id="owed-to-me"></span>
+                    </div>
+
+                    <div class="balance-item owe-card">
+                        <p>אני חייבת</p>
+                        <span id="i-owe"></span>
+                    </div>
+
+                    <div class="balance-item net-card">
+                        <p>מאזן נטו</p>
+                        <span id="net-balance"></span>
+                    </div>
+
+                </div>
+
+                <div class="balance-list-heading">
+                    <h3>מי חייב למי</h3>
+                    <i data-lucide="users"></i>
+                </div>
+
+                <ul id="drivers-balances-list"></ul>
+            </section>
+
+            <section class="reminders-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>תזכורות קרובות</h2>
+                        <p>המשימות הבאות שמחכות לטיפול</p>
+                    </div>
+                    <div class="card-icon">
+                        <i data-lucide="calendar-days"></i>
+                    </div>
+                </div>
+
+                <ul id="upcoming-reminders-list"></ul>
+            </section>
+
+            <section class="quick-actions-card">
+                <div class="card-heading">
+                    <div>
+                        <h2>פעולות מהירות</h2>
+                        <p>הפעולות הנפוצות לניהול מהיר</p>
+                    </div>
+                    <div class="card-icon">
+                        <i data-lucide="message-circle"></i>
+                    </div>
+                </div>
+
+                <a href="expenses.html" class="action-button primary-action">
+                    <span>הוספת הוצאה</span>
+                    <i data-lucide="plus"></i>
+                </a>
+
+                <a href="maintenance.html" class="action-button secondary-action">
+                    <span>מעבר לתחזוקה</span>
+                    <i data-lucide="wrench"></i>
+                </a>
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>MyCar - ניהול הרכב שלך במקום אחד</p>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+
 </body>
 </html>
