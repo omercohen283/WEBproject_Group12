@@ -13,12 +13,56 @@
 <body>
 
     <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <i data-lucide="car-front"></i>
+            </div>
+            <div>
+                <h2>MyCar</h2>
+                <span>ניהול הרכב שלי</span>
+            </div>
+        </div>
+
         <nav>
-            <a href="index.html">דף הבית</a>
-            <a href="expenses.html">הוצאות הרכב</a>
-            <a href="maintenance.html">תחזוקה ותזכורות</a>
-            <a href="passport.html">תיק הרכב</a>
+            <a href="index.html">
+                <i data-lucide="house"></i>
+                דף הבית
+            </a>
+            <a href="expenses.html" aria-current="page">
+                <i data-lucide="database"></i>
+                הוצאות הרכב
+            </a>
+            <a href="maintenance.html">
+                <i data-lucide="wrench"></i>
+                תחזוקה ותזכורות
+            </a>
+            <a href="passport.html">
+                <i data-lucide="file-text"></i>
+                תיק הרכב
+            </a>
         </nav>
+
+        <details class="mobile-navigation">
+            <summary>תפריט ניווט</summary>
+            <nav>
+                <a href="index.html">
+                    <i data-lucide="house"></i>
+                    דף הבית
+                </a>
+                <a href="expenses.html" aria-current="page">
+                    <i data-lucide="database"></i>
+                    הוצאות הרכב
+                </a>
+                <a href="maintenance.html">
+                    <i data-lucide="wrench"></i>
+                    תחזוקה ותזכורות
+                </a>
+                <a href="passport.html">
+                    <i data-lucide="file-text"></i>
+                    תיק הרכב
+                </a>
+            </nav>
+        </details>
     </header>
 
     <main>
@@ -176,7 +220,13 @@
 
     </main>
 
+    <footer>
+        <p>MyCar - ניהול הרכב שלך במקום אחד</p>
+    </footer>
+
     <script src="expenses.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>lucide.createIcons();</script>
 </body>
 
 
