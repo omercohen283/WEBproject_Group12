@@ -1,0 +1,386 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap');
+
+/* בסיס / Base */
+body {
+    margin: 0;
+    font-family: "Heebo", sans-serif;
+    font-weight: 400;
+    background-color: #F8F7F2;
+    color: #242424;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: "Heebo", sans-serif;
+    font-weight: 400;
+}
+
+/* ניווט / Navigation */
+body > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 24px;
+    background-color: #F8F7F2;
+}
+
+body > header .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+body > header .logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: #F5C542;
+    border-radius: 8px;
+}
+
+body > header .logo h2 {
+    margin: 0;
+}
+
+body > header .logo span {
+    color: #8A9189;
+}
+
+body > header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 20px;
+    border-radius: 30px;
+    background-color: #FFFFFF;
+}
+
+body > header nav a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    color: #242424;
+    text-decoration: none;
+}
+
+body > header nav svg {
+    width: 16px;
+    height: 16px;
+}
+
+body > header .mobile-navigation {
+    display: none;
+}
+
+body > header .mobile-navigation summary {
+    padding: 8px 12px;
+    border: 1px solid #8A9189;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+body > header nav a[aria-current="page"] {
+    background-color: #F5C542;
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: #242424;
+}
+
+/* פריסה וכרטיסיות / Layout and cards */
+.expenses-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 24px;
+    margin: 24px;
+}
+
+.expenses-layout .card {
+    background-color: #FFFFFF;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px solid #8A9189;
+    box-sizing: border-box;
+}
+
+.expenses-layout .card h2 {
+    margin-top: 0;
+    font-weight: 700;
+}
+
+.expenses-summary-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+#expense-history {
+    grid-column: 1 / -1;
+}
+
+/* טופס וכפתורים / Form and buttons */
+#open-expense-modal {
+    background-color: #F5C542;
+    color: #242424;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 400;
+}
+
+.expense-form-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+#expense-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#expense-form label {
+    font-weight: 400;
+}
+
+#open-expense-modal,
+#close-expense-modal,
+#expense-form button,
+#expense-form input,
+#expense-form select,
+#filter-category {
+    min-height: 44px;
+    box-sizing: border-box;
+}
+
+#expense-form input,
+#expense-form select,
+#expense-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #8A9189;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background-color: #FFFFFF;
+    color: #242424;
+}
+
+#description-container {
+    margin-top: 16px;
+}
+
+#description-container label {
+    display: block;
+    margin-bottom: 6px;
+}
+
+#description-container textarea {
+    min-height: 80px;
+}
+
+#expense-form button[type="submit"] {
+    background-color: #F5C542;
+    color: #242424;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 400;
+    margin-top: 20px;
+}
+
+#show-description,
+#close-expense-modal {
+    background-color: #FFFFFF;
+    color: #242424;
+    padding: 10px 16px;
+    border: 1px solid #8A9189;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+/* חלוקת הוצאה / Expense split */
+#split-section {
+    background-color: #F8F7F2;
+    border: 1px solid #8A9189;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+#split-section h3 {
+    margin-top: 0;
+}
+
+.split-details {
+    margin-top: 20px;
+}
+
+#participants-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#split-amounts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#split-total {
+    background-color: #FFFFFF;
+    padding: 12px;
+    border-radius: 8px;
+    font-weight: 400;
+}
+
+/* סיכומים ויתרות / Totals and balances */
+#monthly-total {
+    font-size: 28px;
+    font-weight: 400;
+    margin: 16px 0;
+}
+
+#category-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#balances-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+#balances h3 {
+    font-size: 16px;
+}
+
+#net-balance {
+    font-size: 26px;
+    font-weight: 400;
+    background-color: #F8F7F2;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+/* היסטוריה וסינון / History and filter */
+label[for="filter-category"] {
+    display: block;
+    margin-bottom: 6px;
+    color: #8A9189;
+}
+
+#filter-category {
+    color: #242424;
+    padding: 10px;
+    border: 1px solid #8A9189;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    margin-bottom: 20px;
+}
+
+#expense-history {
+    overflow-x: auto;
+}
+
+#expenses-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+#expenses-table th,
+#expenses-table td {
+    padding: 12px;
+    border-bottom: 1px solid #8A9189;
+    text-align: right;
+}
+
+#expenses-table th {
+    background-color: #F8F7F2;
+    font-weight: 700;
+}
+
+#form-message {
+    font-weight: 400;
+    margin-top: 16px;
+}
+
+#split-error {
+    font-weight: 400;
+    color: #242424;
+}
+
+/* התאמה לנייד / Mobile */
+@media (max-width: 900px) {
+    body > header nav {
+        gap: 10px;
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    body > header > nav {
+        display: none;
+    }
+
+    body > header .mobile-navigation {
+        display: block;
+        width: 100%;
+    }
+
+    body > header .mobile-navigation nav {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 8px;
+    }
+
+    .expenses-layout {
+        grid-template-columns: 1fr;
+        margin: 16px;
+    }
+
+    .expenses-summary-column {
+        grid-template-columns: 1fr;
+    }
+
+    .expense-form-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .expenses-layout .card {
+        padding: 16px;
+    }
+
+    #split-section {
+        padding: 16px;
+    }
+
+    #expense-form button[type="submit"] {
+        width: 100%;
+    }
+
+    #expenses-table {
+        min-width: 550px;
+    }
+
+}
