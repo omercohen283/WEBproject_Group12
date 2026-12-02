@@ -10,13 +10,22 @@
 
 <body data-page="passport">
 
-    <header>
-        <nav>
-            <a href="index.html">דף הבית</a>
-            <a href="expenses.html">הוצאות הרכב</a>
-            <a href="maintenance.html">תחזוקה ותזכורות</a>
-            <a href="passport.html">תיק הרכב</a>
+    <header class="main-header">
+        <nav class="main-nav">
+            <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
+            <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
+            <a href="maintenance.html"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
+            <a href="passport.html" aria-current="page"><i data-lucide="file-text"></i>תיק הרכב</a>
         </nav>
+        <details class="mobile-navigation">
+            <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
+            <nav class="main-nav">
+                <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
+                <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
+                <a href="maintenance.html"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
+                <a href="passport.html" aria-current="page"><i data-lucide="file-text"></i>תיק הרכב</a>
+            </nav>
+        </details>
     </header>
 
     <main>
@@ -96,7 +105,7 @@
                         required
                     >
 
-                    <button type="submit">שמור עדכון</button>
+                    <button type="submit" id="save-vehicle-details-button" data-action="save-vehicle-details">שמור עדכון</button>
                 </form>
             </details>
         </section>
@@ -118,7 +127,7 @@
             </h2>
             <p>רשימות והערות כלליות על הרכב.</p>
 
-            <div class="note-input-box">
+            <form id="vehicle-note-form" class="note-input-box">
                 <textarea
                     id="note-content"
                     name="noteContent"
@@ -126,8 +135,8 @@
                     placeholder="הוספת הערה..."
                     required
                 ></textarea>
-                <button type="submit">הוספת הערה</button>
-            </div>
+                <button type="submit" id="add-note-button" data-action="add-note">הוספת הערה</button>
+            </form>
 
             <ul id="vehicle-notes-list">
                 <li id="empty-notes-message">עדיין לא נוספו הערות.</li>
@@ -152,7 +161,7 @@
                                 ></textarea>
                             </label>
 
-                            <button type="submit">שמירת שינוי</button>
+                            <button type="submit" data-action="save-note-edit">שמירת שינוי</button>
                         </form>
                     </details>
                 </li>
@@ -281,7 +290,7 @@
                     required
                 >
 
-                <button type="submit">העלאת המסמך</button>
+                <button type="submit" id="upload-document-button" data-action="upload-document">העלאת המסמך</button>
             </form>
         </section>
 

@@ -10,13 +10,22 @@
 
 <body data-page="maintenance">
 
-    <header>
-        <nav>
-            <a href="index.html">דף הבית</a>
-            <a href="expenses.html">הוצאות הרכב</a>
-            <a href="maintenance.html">תחזוקה ותזכורות</a>
-            <a href="passport.html">תיק הרכב</a>
+    <header class="main-header">
+        <nav class="main-nav">
+            <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
+            <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
+            <a href="maintenance.html" aria-current="page"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
+            <a href="passport.html"><i data-lucide="file-text"></i>תיק הרכב</a>
         </nav>
+        <details class="mobile-navigation">
+            <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
+            <nav class="main-nav">
+                <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
+                <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
+                <a href="maintenance.html" aria-current="page"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
+                <a href="passport.html"><i data-lucide="file-text"></i>תיק הרכב</a>
+            </nav>
+        </details>
     </header>
 
     <main>
@@ -58,7 +67,7 @@
                     min="0"
                 ><br>
 
-                <button type="submit">הוספת התזכורת</button>
+                <button type="submit" id="reminder-submit-button" data-action="add-reminder">הוספת התזכורת</button>
             </form>
 
             <ul id="reminders-list">
@@ -92,7 +101,7 @@
                                 >
                             </label>
 
-                            <button type="submit">שמירת שינוי</button>
+                            <button type="submit" data-action="save-reminder-edit">שמירת שינוי</button>
                         </form>
                     </details>
                 </li>
@@ -130,7 +139,7 @@
                     min="0"
                 > <br>
 
-                <button type="submit">הוספת הטיפול</button>
+                <button type="submit" id="treatment-submit-button" data-action="add-treatment">הוספת הטיפול</button>
             </form>
 
             <ul id="planned-treatments-list">
@@ -164,7 +173,7 @@
                                 >
                             </label>
 
-                            <button type="submit">שמירת שינוי</button>
+                            <button type="submit" data-action="save-treatment-edit">שמירת שינוי</button>
                         </form>
                     </details>
 
@@ -202,7 +211,7 @@
                                 >
                             </label>
 
-                            <button type="submit">
+                            <button type="submit" data-action="complete-treatment">
                                 שמירת הטיפול והעברתו להיסטוריה
                             </button>
                         </form>
@@ -217,8 +226,7 @@
                 היסטוריית טיפולים
             </h2>
             <p>טיפולים שהושלמו ברכב יופיעו כאן וגם בעמוד תיק הרכב.</p>
-<table>
-            <table>
+            <table id="completed-treatments-table">
                 <thead>
                     <tr>
                         <th scope="col">שם הטיפול</th>

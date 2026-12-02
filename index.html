@@ -23,7 +23,7 @@
         </div>
 
         <nav class="main-nav">
-            <a href="index.html" class="active">
+            <a href="index.html" class="active" aria-current="page">
                 <i data-lucide="house"></i>
                 דף הבית
             </a>
@@ -41,8 +41,30 @@
             </a>
         </nav>
 
+        <details class="mobile-navigation">
+            <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
+            <nav class="main-nav">
+                <a href="index.html" class="active" aria-current="page">
+                    <i data-lucide="house"></i>
+                    דף הבית
+                </a>
+                <a href="expenses.html">
+                    <i data-lucide="database"></i>
+                    הוצאות הרכב
+                </a>
+                <a href="maintenance.html">
+                    <i data-lucide="wrench"></i>
+                    תחזוקה ותזכורות
+                </a>
+                <a href="passport.html">
+                    <i data-lucide="file-text"></i>
+                    תיק הרכב
+                </a>
+            </nav>
+        </details>
+
         <div class="header-actions">
-            <button type="button" class="logout-button">
+            <button type="button" id="logout-button" class="logout-button" data-action="logout">
                 התנתקות
                 <i data-lucide="log-out"></i>
             </button>
@@ -79,7 +101,7 @@
                     <p>קילומטראז׳ <span id="car-kilometers"></span></p>
                 </div>
 
-                <button type="button" class="secondary-button">
+                <button type="button" id="edit-vehicle-button" class="secondary-button" data-action="edit-vehicle">
                     עריכת פרטי הרכב
                 </button>
             </section>
@@ -97,7 +119,7 @@
 
                 <ul id="drivers-list"></ul>
 
-                <button type="button" class="secondary-button">
+                <button type="button" id="manage-drivers-button" class="secondary-button" data-action="manage-drivers">
                     ניהול נהגים
                 </button>
             </section>
@@ -186,12 +208,12 @@
                     </div>
                 </div>
 
-                <a href="expenses.html" class="action-button primary-action">
+                <a href="expenses.html" class="action-button primary-action" data-action="add-expense">
                     <span>הוספת הוצאה</span>
                     <i data-lucide="plus"></i>
                 </a>
 
-                <a href="maintenance.html" class="action-button secondary-action">
+                <a href="maintenance.html" class="action-button secondary-action" data-action="open-maintenance">
                     <span>מעבר לתחזוקה</span>
                     <i data-lucide="wrench"></i>
                 </a>

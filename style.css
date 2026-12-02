@@ -87,10 +87,19 @@ body > header .mobile-navigation {
 }
 
 body > header .mobile-navigation summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
     padding: 8px 12px;
     border: 1px solid #8A9189;
     border-radius: 8px;
     cursor: pointer;
+}
+
+body > header .mobile-navigation summary svg {
+    width: 16px;
+    height: 16px;
 }
 
 body > header nav a[aria-current="page"] {
@@ -165,7 +174,7 @@ main > h1 {
 
 /* טופס וכפתורים / Form and buttons */
 #open-expense-modal {
-    background-color: #EFB52C;
+    background-color: #F5C542;
     color: #242424;
     padding: 14px 16px;
     border: none;
@@ -226,7 +235,7 @@ main > h1 {
 }
 
 #expense-form button[type="submit"] {
-    background-color: #EFB52C;
+    background-color: #F5C542;
     color: #242424;
     padding: 14px 16px;
     border: none;

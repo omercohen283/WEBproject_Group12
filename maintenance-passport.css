@@ -72,6 +72,17 @@ body > header nav {
     border-radius: 30px;
 }
 
+body > header > .mobile-navigation {
+    display: none;
+}
+
+body > header .mobile-navigation summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
 body > header nav a {
     display: flex;
     align-items: center;
@@ -655,10 +666,19 @@ summary svg {
         font-size: 16px;
     }
 
-    body > header nav {
+    body > header > .main-nav {
+        display: none;
+    }
+
+    body > header > .mobile-navigation {
+        display: block;
+    }
+
+    body > header .mobile-navigation nav {
         flex-direction: column;
         align-items: stretch;
         gap: 6px;
+        margin-top: 8px;
     }
 
     body > header nav a {
