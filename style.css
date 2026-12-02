@@ -28,12 +28,13 @@ body > header {
     gap: 16px;
     padding: 10px 24px;
     background-color: #F8F7F2;
+    border-bottom: 1px solid #E8E5DC;
 }
 
 body > header .logo {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 body > header .logo-icon {
@@ -43,14 +44,16 @@ body > header .logo-icon {
     width: 40px;
     height: 40px;
     background-color: #F5C542;
-    border-radius: 8px;
+    border-radius: 12px;
 }
 
 body > header .logo h2 {
     margin: 0;
+    font-size: 24px;
 }
 
 body > header .logo span {
+    font-size: 12px;
     color: #8A9189;
 }
 
@@ -62,6 +65,7 @@ body > header nav {
     padding: 8px 20px;
     border-radius: 30px;
     background-color: #FFFFFF;
+    border: 1px solid #E8E5DC;
 }
 
 body > header nav a {
@@ -90,37 +94,69 @@ body > header .mobile-navigation summary {
 }
 
 body > header nav a[aria-current="page"] {
-    background-color: #F5C542;
+    background-color: #FFF2D5;
     padding: 8px 14px;
     border-radius: 20px;
     color: #242424;
 }
 
 /* פריסה וכרטיסיות / Layout and cards */
+main > h1 {
+    margin: 0;
+    padding: 18px 20px 12px;
+    font-size: 32px;
+    font-weight: 700;
+}
+
 .expenses-layout {
     display: grid;
     grid-template-columns: 1fr 2fr;
-    gap: 24px;
-    margin: 24px;
+    gap: 16px;
+    margin: 0 20px;
 }
 
 .expenses-layout .card {
     background-color: #FFFFFF;
-    padding: 24px;
+    padding: 16px;
     border-radius: 18px;
-    border: 1px solid #8A9189;
+    border: 1px solid #E8E5DC;
     box-sizing: border-box;
 }
 
 .expenses-layout .card h2 {
-    margin-top: 0;
+    margin: 0;
+    font-size: 20px;
     font-weight: 700;
+}
+
+.expenses-layout .card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.expenses-layout .card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    background-color: #FFF2D5;
+    border-radius: 12px;
+}
+
+.expenses-layout .card-icon svg {
+    width: 21px;
+    height: 21px;
 }
 
 .expenses-summary-column {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: 16px;
 }
 
 #expense-history {
@@ -129,11 +165,11 @@ body > header nav a[aria-current="page"] {
 
 /* טופס וכפתורים / Form and buttons */
 #open-expense-modal {
-    background-color: #F5C542;
+    background-color: #EFB52C;
     color: #242424;
-    padding: 12px 20px;
+    padding: 14px 16px;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     cursor: pointer;
     font-weight: 400;
 }
@@ -190,11 +226,11 @@ body > header nav a[aria-current="page"] {
 }
 
 #expense-form button[type="submit"] {
-    background-color: #F5C542;
+    background-color: #EFB52C;
     color: #242424;
-    padding: 12px 20px;
+    padding: 14px 16px;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     cursor: pointer;
     font-weight: 400;
     margin-top: 20px;
@@ -204,9 +240,10 @@ body > header nav a[aria-current="page"] {
 #close-expense-modal {
     background-color: #FFFFFF;
     color: #242424;
-    padding: 10px 16px;
-    border: 1px solid #8A9189;
-    border-radius: 8px;
+    padding: 8px 12px;
+    border: 1px solid #E8E5DC;
+    border-radius: 10px;
+    font-size: 13px;
     cursor: pointer;
     margin-top: 12px;
 }
@@ -329,6 +366,18 @@ label[for="filter-category"] {
     color: #242424;
 }
 
+/* תחתית העמוד / Footer */
+body > footer {
+    padding: 10px 20px;
+    text-align: right;
+}
+
+body > footer p {
+    margin: 0;
+    font-size: 13px;
+    color: #8A9189;
+}
+
 /* התאמה לנייד / Mobile */
 @media (max-width: 900px) {
     body > header nav {
@@ -354,9 +403,14 @@ label[for="filter-category"] {
         margin-top: 8px;
     }
 
+    main > h1 {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
     .expenses-layout {
         grid-template-columns: 1fr;
-        margin: 16px;
+        margin: 0 16px;
     }
 
     .expenses-summary-column {
@@ -365,10 +419,6 @@ label[for="filter-category"] {
 
     .expense-form-fields {
         grid-template-columns: 1fr;
-    }
-
-    .expenses-layout .card {
-        padding: 16px;
     }
 
     #split-section {
@@ -383,4 +433,14 @@ label[for="filter-category"] {
         min-width: 550px;
     }
 
+}
+
+@media (max-width: 600px) {
+    body > header {
+        gap: 12px;
+    }
+
+    main > h1 {
+        font-size: 26px;
+    }
 }
