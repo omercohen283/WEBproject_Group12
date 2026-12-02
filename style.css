@@ -1,18 +1,12 @@
-/* ==================================================
-   MyCar - Shared CSS
-   קובץ עיצוב משותף לכל עמודי האתר
-   ================================================== */
+
 
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap');
 
-
-/* ==================================================
-   1. GLOBAL STYLES - עיצוב כללי
-   ================================================== */
-
+/* בסיס / Base */
 body {
     margin: 0;
     font-family: "Heebo", sans-serif;
+    font-weight: 400;
     background-color: #F8F7F2;
     color: #242424;
 }
@@ -22,40 +16,87 @@ input,
 select,
 textarea {
     font-family: "Heebo", sans-serif;
+    font-weight: 400;
 }
 
+/* ניווט / Navigation */
+body > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 24px;
+    background-color: #F8F7F2;
+}
 
-/* ==================================================
-   2. HEADER & NAVIGATION - כותרת וניווט
-   ================================================== */
+body > header .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
 
-/* עיצוב משותף - יתואם עם עומר */
+body > header .logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: #F5C542;
+    border-radius: 8px;
+}
 
+body > header .logo h2 {
+    margin: 0;
+}
 
-/* ==================================================
-   3. SHARED COMPONENTS - רכיבים משותפים
-   ================================================== */
+body > header .logo span {
+    color: #8A9189;
+}
 
-/* כרטיסיות, כפתורים, טפסים וטבלאות */
-/* יוגדרו בתיאום עם שאר חברי הקבוצה */
+body > header nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 20px;
+    border-radius: 30px;
+    background-color: #FFFFFF;
+}
 
+body > header nav a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    color: #242424;
+    text-decoration: none;
+}
 
-/* ==================================================
-   4. DASHBOARD - index.html
-   אחראי: עומר
-   ================================================== */
+body > header nav svg {
+    width: 16px;
+    height: 16px;
+}
 
+body > header .mobile-navigation {
+    display: none;
+}
 
-/* ==================================================
-   5. EXPENSES & SPLIT - expenses.html
-   אחראית: מיקה
-   ================================================== */
+body > header .mobile-navigation summary {
+    padding: 8px 12px;
+    border: 1px solid #8A9189;
+    border-radius: 8px;
+    cursor: pointer;
+}
 
+body > header nav a[aria-current="page"] {
+    background-color: #F5C542;
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: #242424;
+}
 
-/* ------------------------------------------
-   EXPENSES - פריסת העמוד
-   ------------------------------------------ */
-
+/* פריסה וכרטיסיות / Layout and cards */
 .expenses-layout {
     display: grid;
     grid-template-columns: 1fr 2fr;
@@ -63,15 +104,10 @@ textarea {
     margin: 24px;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - עיצוב הכרטיסיות
-   ------------------------------------------ */
-
 .expenses-layout .card {
     background-color: #FFFFFF;
     padding: 24px;
-    border-radius: 12px;
+    border-radius: 18px;
     border: 1px solid #8A9189;
     box-sizing: border-box;
 }
@@ -80,11 +116,6 @@ textarea {
     margin-top: 0;
     font-weight: 700;
 }
-
-
-/* ------------------------------------------
-   EXPENSES - פריסת סיכומים והיסטוריה
-   ------------------------------------------ */
 
 .expenses-summary-column {
     display: grid;
@@ -96,11 +127,7 @@ textarea {
     grid-column: 1 / -1;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - כפתור הוספת הוצאה
-   ------------------------------------------ */
-
+/* טופס וכפתורים / Form and buttons */
 #open-expense-modal {
     background-color: #F5C542;
     color: #242424;
@@ -108,13 +135,8 @@ textarea {
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 400;
 }
-
-
-/* ------------------------------------------
-   EXPENSES - שדות הטופס
-   ------------------------------------------ */
 
 .expense-form-fields {
     display: grid;
@@ -129,7 +151,17 @@ textarea {
 }
 
 #expense-form label {
-    font-weight: 500;
+    font-weight: 400;
+}
+
+#open-expense-modal,
+#close-expense-modal,
+#expense-form button,
+#expense-form input,
+#expense-form select,
+#filter-category {
+    min-height: 44px;
+    box-sizing: border-box;
 }
 
 #expense-form input,
@@ -148,14 +180,14 @@ textarea {
     margin-top: 16px;
 }
 
+#description-container label {
+    display: block;
+    margin-bottom: 6px;
+}
+
 #description-container textarea {
     min-height: 80px;
 }
-
-
-/* ------------------------------------------
-   EXPENSES - כפתורי הטופס
-   ------------------------------------------ */
 
 #expense-form button[type="submit"] {
     background-color: #F5C542;
@@ -164,7 +196,7 @@ textarea {
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    font-weight: 700;
+    font-weight: 400;
     margin-top: 20px;
 }
 
@@ -179,11 +211,7 @@ textarea {
     margin-top: 12px;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - אזור חלוקת ההוצאה (Split)
-   ------------------------------------------ */
-
+/* חלוקת הוצאה / Expense split */
 #split-section {
     background-color: #F8F7F2;
     border: 1px solid #8A9189;
@@ -218,17 +246,13 @@ textarea {
     background-color: #FFFFFF;
     padding: 12px;
     border-radius: 8px;
-    font-weight: 700;
+    font-weight: 400;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - סיכום הוצאות חודשי
-   ------------------------------------------ */
-
+/* סיכומים ויתרות / Totals and balances */
 #monthly-total {
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 400;
     margin: 16px 0;
 }
 
@@ -237,11 +261,6 @@ textarea {
     flex-direction: column;
     gap: 12px;
 }
-
-
-/* ------------------------------------------
-   EXPENSES - יתרות אישיות
-   ------------------------------------------ */
 
 #balances-list {
     display: flex;
@@ -256,18 +275,21 @@ textarea {
 
 #net-balance {
     font-size: 26px;
-    font-weight: 700;
+    font-weight: 400;
     background-color: #F8F7F2;
     border-radius: 8px;
     padding: 12px;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - היסטוריית הוצאות
-   ------------------------------------------ */
+/* היסטוריה וסינון / History and filter */
+label[for="filter-category"] {
+    display: block;
+    margin-bottom: 6px;
+    color: #8A9189;
+}
 
 #filter-category {
+    color: #242424;
     padding: 10px;
     border: 1px solid #8A9189;
     border-radius: 8px;
@@ -297,27 +319,40 @@ textarea {
     font-weight: 700;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - הודעות למשתמש
-   ------------------------------------------ */
-
 #form-message {
-    font-weight: 600;
+    font-weight: 400;
     margin-top: 16px;
 }
 
 #split-error {
-    font-weight: 600;
+    font-weight: 400;
     color: #242424;
 }
 
-
-/* ------------------------------------------
-   EXPENSES - התאמה למסכים קטנים
-   ------------------------------------------ */
+/* התאמה לנייד / Mobile */
+@media (max-width: 900px) {
+    body > header nav {
+        gap: 10px;
+        padding: 8px 12px;
+    }
+}
 
 @media (max-width: 768px) {
+
+    body > header > nav {
+        display: none;
+    }
+
+    body > header .mobile-navigation {
+        display: block;
+        width: 100%;
+    }
+
+    body > header .mobile-navigation nav {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 8px;
+    }
 
     .expenses-layout {
         grid-template-columns: 1fr;
@@ -349,29 +384,3 @@ textarea {
     }
 
 }
-
-
-/* ==================================================
-   6. MAINTENANCE HUB - maintenance.html
-   אחראית: טליה
-   ================================================== */
-
-
-/* ==================================================
-   7. CAR PASSPORT - passport.html
-   אחראית: טליה
-   ================================================== */
-
-
-/* ==================================================
-   8. RESPONSIVE DESIGN - התאמה למסכים
-   ================================================== */
-
-/* התאמות רספונסיביות משותפות יתווספו בהמשך */
-
-
-/* ==================================================
-   9. FOOTER - תחתית האתר
-   ================================================== */
-
-/* עיצוב משותף - יתואם עם עומר */
