@@ -1,6 +1,20 @@
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap');
 
 /* הגדרות בסיס לשני העמודים */
+:root {
+    --primary-yellow: #F5C542;
+    --dark-gray: #242424;
+    --cream-background: #F8F7F2;
+    --white: #FFFFFF;
+    --secondary-gray: #8A9189;
+    --light-border: #E8E5DC;
+    --light-yellow: #FFF2D5;
+    --light-green: #E2F1E4;
+    --light-red: #F9E3E5;
+    --green: #34834B;
+    --red: #C64D55;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -8,8 +22,8 @@
 body {
     margin: 0;
     direction: rtl;
-    background-color: #F8F7F2;
-    color: #242424;
+    background-color: var(--cream-background);
+    color: var(--dark-gray);
     font-family: "Heebo", sans-serif;
     font-weight: 400;
     line-height: 1.5;
@@ -21,14 +35,15 @@ select,
 textarea {
     font-family: "Heebo", sans-serif;
     font-size: 1rem;
-    color: #242424;
+    font-weight: 400;
+    color: var(--dark-gray);
 }
 
 /* סרגל הניווט */
 body > header {
-    background-color: #FFFFFF;
-    border-bottom: 1px solid #8A9189;
-    padding: 14px 24px;
+    background-color: var(--cream-background);
+    border-bottom: 1px solid var(--light-border);
+    padding: 10px 24px;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -42,34 +57,42 @@ body > header h2 {
     margin: 0;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
 }
 
 body > header nav {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 12px;
+    gap: 20px;
     flex-wrap: wrap;
+    padding: 8px 20px;
+    background-color: var(--white);
+    border: 1px solid var(--light-border);
+    border-radius: 30px;
 }
 
 body > header nav a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     text-decoration: none;
-    color: #242424;
-    padding: 8px 18px;
-    border-radius: 999px;
+    color: var(--dark-gray);
+    font-size: 14px;
     font-weight: 400;
     transition: background-color 0.2s ease;
 }
 
 body > header nav a:hover {
-    background-color: #F8F7F2;
+    background-color: var(--cream-background);
 }
 
 body[data-page="maintenance"] > header nav a[href="maintenance.html"],
 body[data-page="passport"] > header nav a[href="passport.html"] {
-    background-color: #F5C542;
-    color: #242424;
+    background-color: var(--light-yellow);
+    padding: 8px 14px;
+    border-radius: 20px;
+    color: var(--dark-gray);
     font-weight: 700;
 }
 
@@ -110,12 +133,12 @@ main > header h1 {
     margin: 0 0 6px 0;
     font-size: 2rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
 }
 
 main > header p {
     margin: 2px 0;
-    color: #8A9189;
+    color: var(--secondary-gray);
     font-size: 0.95rem;
 }
 
@@ -124,8 +147,8 @@ main > section,
 main > aside {
     min-width: 0;
     padding: 24px;
-    background-color: #FFFFFF;
-    border: 1px solid #8A9189;
+    background-color: var(--white);
+    border: 1px solid var(--secondary-gray);
     border-radius: 16px;
 }
 
@@ -133,12 +156,12 @@ main > section h2 {
     margin: 0 0 4px 0;
     font-size: 1.35rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
 }
 
 main > section > p {
     margin: 0 0 18px 0;
-    color: #8A9189;
+    color: var(--secondary-gray);
     font-size: 0.9rem;
 }
 
@@ -146,13 +169,13 @@ main > section h3 {
     margin: 0 0 12px 0;
     font-size: 1.05rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
 }
 
 /* טפסים ושדות קלט */
 form {
-    background-color: #F8F7F2;
-    border: 1px solid #8A9189;
+    background-color: var(--cream-background);
+    border: 1px solid var(--secondary-gray);
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 20px;
@@ -169,7 +192,7 @@ label {
     display: block;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
     margin-top: 6px;
 }
 
@@ -180,27 +203,27 @@ select,
 textarea {
     width: 100%;
     padding: 10px 12px;
-    background-color: #FFFFFF;
-    border: 1px solid #8A9189;
+    background-color: var(--white);
+    border: 1px solid var(--secondary-gray);
     border-radius: 10px;
-    color: #242424;
+    color: var(--dark-gray);
 }
 
 input[type="file"] {
     width: 100%;
     padding: 20px 16px;
-    background-color: #FFFFFF;
-    border: 1px dashed #8A9189;
+    background-color: var(--white);
+    border: 1px dashed var(--secondary-gray);
     border-radius: 12px;
-    color: #242424;
+    color: var(--dark-gray);
     cursor: pointer;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-    outline: 2px solid #F5C542;
-    border-color: #242424;
+    outline: 2px solid var(--primary-yellow);
+    border-color: var(--dark-gray);
 }
 
 /* כפתורים */
@@ -208,9 +231,9 @@ button {
     align-self: flex-start;
     margin-top: 10px;
     padding: 10px 22px;
-    background-color: #F5C542;
-    color: #242424;
-    border: 1px solid #F5C542;
+    background-color: var(--primary-yellow);
+    color: var(--dark-gray);
+    border: 1px solid var(--primary-yellow);
     border-radius: 999px;
     font-weight: 700;
     cursor: pointer;
@@ -222,9 +245,9 @@ button:hover {
 }
 
 details button {
-    background-color: #FFFFFF;
-    border: 1px solid #8A9189;
-    color: #242424;
+    background-color: var(--white);
+    border: 1px solid var(--secondary-gray);
+    color: var(--dark-gray);
 }
 
 /* תזכורות וטיפולים מתוכננים בעמוד התחזוקה */
@@ -238,8 +261,8 @@ details button {
 }
 
 #reminders-list > li {
-    background-color: #F8F7F2;
-    border: 1px solid #8A9189;
+    background-color: var(--cream-background);
+    border: 1px solid var(--secondary-gray);
     border-radius: 14px;
     padding: 16px;
     display: flex;
@@ -255,7 +278,7 @@ details button {
 #reminders-list > li p {
     margin: 0;
     font-size: 0.9rem;
-    color: #8A9189;
+    color: var(--secondary-gray);
 }
 
 #planned-treatments-list {
@@ -268,8 +291,8 @@ details button {
 }
 
 #planned-treatments-list > li {
-    background-color: #F8F7F2;
-    border: 1px solid #8A9189;
+    background-color: var(--cream-background);
+    border: 1px solid var(--secondary-gray);
     border-radius: 14px;
     padding: 16px 20px;
     display: flex;
@@ -287,7 +310,7 @@ details button {
 #planned-treatments-list > li p {
     margin: 0;
     font-size: 0.9rem;
-    color: #8A9189;
+    color: var(--secondary-gray);
 }
 
 /* אזורי פרטים נפתחים */
@@ -299,10 +322,10 @@ summary {
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
     padding: 8px 16px;
-    background-color: #FFFFFF;
-    border: 1px solid #8A9189;
+    background-color: var(--white);
+    border: 1px solid var(--secondary-gray);
     border-radius: 999px;
     display: inline-block;
     list-style: none;
@@ -313,14 +336,14 @@ summary::-webkit-details-marker {
 }
 
 .planned-treatment details:last-of-type summary {
-    background-color: #F5C542;
-    border-color: #F5C542;
-    color: #242424;
+    background-color: var(--primary-yellow);
+    border-color: var(--primary-yellow);
+    color: var(--dark-gray);
 }
 
 details[open] form {
     margin-top: 12px;
-    background-color: #FFFFFF;
+    background-color: var(--white);
 }
 
 /* טבלאות היסטוריית טיפולים ומסמכי רכב */
@@ -332,21 +355,21 @@ table {
 }
 
 thead {
-    background-color: #F8F7F2;
-    border-bottom: 1px solid #8A9189;
+    background-color: var(--cream-background);
+    border-bottom: 1px solid var(--secondary-gray);
 }
 
 th {
     padding: 12px 14px;
     font-size: 0.9rem;
     font-weight: 700;
-    color: #8A9189;
+    color: var(--secondary-gray);
 }
 
 td {
     padding: 14px;
-    border-bottom: 1px solid #F8F7F2;
-    color: #242424;
+    border-bottom: 1px solid var(--cream-background);
+    color: var(--dark-gray);
     font-size: 0.95rem;
 }
 
@@ -355,8 +378,8 @@ tbody tr:last-child td {
 }
 
 #expense-note {
-    background-color: #FFFFFF;
-    border: 2px solid #F5C542;
+    background-color: var(--white);
+    border: 2px solid var(--primary-yellow);
     border-radius: 14px;
     padding: 14px 20px;
 }
@@ -364,23 +387,23 @@ tbody tr:last-child td {
 #expense-note p {
     margin: 0;
     font-size: 0.92rem;
-    color: #242424;
+    color: var(--dark-gray);
     line-height: 1.6;
 }
 
 #expense-note p svg {
     width: 18px;
     height: 18px;
-    color: #F5C542;
+    color: var(--primary-yellow);
     vertical-align: middle;
     margin-left: 6px;
 }
 
 #expense-note a {
-    color: #242424;
+    color: var(--dark-gray);
     font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: #F5C542;
+    text-decoration-color: var(--primary-yellow);
     text-decoration-thickness: 2px;
     white-space: nowrap;
 }
@@ -395,25 +418,25 @@ dl {
 
 dt {
     padding: 12px 0;
-    border-bottom: 1px solid #F8F7F2;
+    border-bottom: 1px solid var(--cream-background);
     font-weight: 400;
-    color: #8A9189;
+    color: var(--secondary-gray);
     font-size: 0.95rem;
 }
 
 dd {
     margin: 0;
     padding: 12px 0;
-    border-bottom: 1px solid #F8F7F2;
+    border-bottom: 1px solid var(--cream-background);
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
     text-align: left;
 }
 
 dt label {
     margin: 0;
     font-weight: 400;
-    color: #8A9189;
+    color: var(--secondary-gray);
     font-size: 0.95rem;
     cursor: pointer;
 }
@@ -425,8 +448,8 @@ dd select {
     text-align-last: center;
 }
 #passport-roles-note {
-    background-color: #FFFFFF;
-    border: 2px solid #F5C542;
+    background-color: var(--white);
+    border: 2px solid var(--primary-yellow);
     border-radius: 16px;
     padding: 18px 24px;
     display: flex;
@@ -438,14 +461,14 @@ dd select {
     margin: 0;
     font-size: 1.15rem;
     font-weight: 700;
-    color: #242424;
+    color: var(--dark-gray);
     white-space: nowrap;
 }
 
 #passport-roles-note p {
     margin: 0;
     font-size: 0.92rem;
-    color: #8A9189;
+    color: var(--secondary-gray);
     line-height: 1.5;
 }
 
@@ -466,8 +489,8 @@ dd select {
 }
 
 #vehicle-notes-list > li {
-    background-color: #F8F7F2;
-    border: 1px solid #8A9189;
+    background-color: var(--cream-background);
+    border: 1px solid var(--secondary-gray);
     border-radius: 12px;
     padding: 14px 16px;
 }
@@ -479,7 +502,7 @@ dd select {
 #vehicle-notes-list > li time {
     display: block;
     font-size: 0.85rem;
-    color: #8A9189;
+    color: var(--secondary-gray);
     margin-bottom: 8px;
 }
 
@@ -488,8 +511,8 @@ a[data-document-link] {
     align-items: center;
     gap: 6px;
     padding: 6px 16px;
-    background-color: #F5C542;
-    color: #242424;
+    background-color: var(--primary-yellow);
+    color: var(--dark-gray);
     text-decoration: none;
     font-weight: 700;
     font-size: 0.85rem;
@@ -545,12 +568,12 @@ a[data-document-link]:hover {
 }
 
 body > footer {
-    background-color: #FFFFFF;
-    border-top: 1px solid #8A9189;
+    background-color: var(--white);
+    border-top: 1px solid var(--secondary-gray);
     padding: 16px 24px;
     margin-top: 32px;
     text-align: center;
-    color: #8A9189;
+    color: var(--secondary-gray);
     font-size: 0.9rem;
 }
 
@@ -568,8 +591,8 @@ main > section h2 {
 .section-icon {
     width: 38px;
     height: 38px;
-    background-color: #F5C542;
-    color: #242424;
+    background-color: var(--primary-yellow);
+    color: var(--dark-gray);
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
@@ -594,7 +617,7 @@ main > section h2 {
 #planned-treatments-list p svg {
     width: 16px;
     height: 16px;
-    color: #8A9189;
+    color: var(--secondary-gray);
     flex-shrink: 0;
 }
 
