@@ -70,7 +70,12 @@
         <div class="expenses-layout">
 
 <section id="add-expense" class="card">
-    <h2>הוספת הוצאה חדשה</h2>
+    <div class="card-heading">
+        <h2>הוספת הוצאה חדשה</h2>
+        <div class="card-icon" aria-hidden="true">
+            <i data-lucide="plus"></i>
+        </div>
+    </div>
 
     <button type="button" id="open-expense-modal">
         + הוספת הוצאה
@@ -167,7 +172,12 @@
             <div class="expenses-summary-column">
 
       <section id="monthly-summary" class="card">
-             <h2>סיכום הוצאות חודשי</h2>
+             <div class="card-heading">
+                 <h2>סיכום הוצאות חודשי</h2>
+                 <div class="card-icon" aria-hidden="true">
+                     <i data-lucide="wallet"></i>
+                 </div>
+             </div>
              <p id="monthly-total">₪0.00</p>
              <div id="category-summary">
                  <!-- JavaScript תציג כאן סיכום לפי קטגוריות -->
@@ -176,7 +186,12 @@
 
         
 <section id="balances" class="card">
-            <h2>היתרות שלי</h2>
+            <div class="card-heading">
+                <h2>היתרות שלי</h2>
+                <div class="card-icon" aria-hidden="true">
+                    <i data-lucide="coins"></i>
+                </div>
+            </div>
 
                  <div id="balances-list">
                     <!-- JavaScript תציג כאן יתרה מול כל נהג -->
@@ -190,7 +205,12 @@
 
         
 <section id="expense-history" class="card">
-    <h2>היסטוריית הוצאות</h2>
+    <div class="card-heading">
+        <h2>היסטוריית הוצאות</h2>
+        <div class="card-icon" aria-hidden="true">
+            <i data-lucide="database"></i>
+        </div>
+    </div>
 
     <label for="filter-category">סינון לפי קטגוריה:</label>
     <select id="filter-category">
