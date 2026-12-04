@@ -34,32 +34,6 @@ body > header {
     line-height: 1.5;
 }
 
-body > header .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-body > header .logo-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background-color: #F5C542;
-    border-radius: 12px;
-}
-
-body > header .logo h2 {
-    margin: 0;
-    font-size: 24px;
-}
-
-body > header .logo span {
-    font-size: 12px;
-    color: #8A9189;
-}
-
 body > header nav {
     display: flex;
     align-items: center;
