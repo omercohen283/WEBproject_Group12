@@ -358,10 +358,22 @@ body.expense-modal-open {
 }
 
 /* סיכומים ויתרות / Totals and balances */
+.monthly-total {
+    background-color: #FFF2D5;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.monthly-total p {
+    font-size: 13px;
+    margin: 0 0 4px;
+}
+
 #monthly-total {
+    display: block;
     font-size: 28px;
-    font-weight: 400;
-    margin: 16px 0;
+    font-weight: 700;
 }
 
 #category-summary {
