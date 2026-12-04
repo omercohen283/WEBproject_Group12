@@ -24,6 +24,7 @@ const message = document.getElementById("form-message");
 const submitButton = document.getElementById("expense-submit-button");
 const filter = document.getElementById("filter-category");
 const history = document.getElementById("expenses-body");
+const filteredTotal = document.getElementById("filtered-total");
 
 function loadPageData() {
     try {
@@ -257,6 +258,7 @@ function addCell(row, label, value) {
 
 function renderHistory() {
     history.textContent = "";
+    let total = 0;
     for (const expense of expenses) {
         if (filter.value !== "all" && expense.category !== filter.value) {
             continue;
@@ -303,7 +305,9 @@ function renderHistory() {
             });
         }
         history.appendChild(row);
+        total += expense.cents;
     }
+    filteredTotal.textContent = expenses.length ? 'סה"כ בתצוגה: ' + money(total) : "";
 }
 
 function renderMonthlySummary() {
