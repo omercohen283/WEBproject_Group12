@@ -5,7 +5,12 @@ const myCarData = {
     read: function () {
         const saved = localStorage.getItem(this.storageKey);
         if (saved === null) {
-            return { drivers: [], currentDriverId: "", expenses: [], nextExpenseId: 1 };
+            return {
+                drivers: [], // כל נהג יכלול id ו־name.
+                currentDriverId: "", // מזהה המשתמשת מתוך רשימת הנהגים.
+                expenses: [],
+                nextExpenseId: 1
+            };
         }
         const data = JSON.parse(saved);
         if (!Array.isArray(data.drivers) || !Array.isArray(data.expenses) ||

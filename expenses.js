@@ -170,7 +170,9 @@ function openForm(expense) {
     descriptionButton.setAttribute("aria-expanded", String(!descriptionContainer.hidden));
     submitButton.textContent = expense ? "שמירת שינויים" : "חשב ושמור";
     if (drivers.length === 0) {
-        error.textContent = "רשימת הנהגים עדיין ריקה. אפשר לשמור הוצאה לאחר שתתווסף רשימת נהגים.";
+        error.textContent = "רשימת הנהגים עדיין ריקה. אפשר לשמור הוצאה לאחר הגדרת נהגים ומשתמשת נוכחית.";
+    } else if (!driverName(currentDriverId)) {
+        error.textContent = "יש להגדיר משתמשת נוכחית מתוך רשימת הנהגים לפני שמירת הוצאה.";
     }
     refreshShares(expense);
     panel.hidden = false;
@@ -193,6 +195,10 @@ function saveExpense(event) {
 
     if (!drivers.length) {
         error.textContent = "יש להוסיף נהגים לפני שמירת הוצאה.";
+        return;
+    }
+    if (!driverName(currentDriverId)) {
+        error.textContent = "יש להגדיר משתמשת נוכחית מתוך רשימת הנהגים לפני שמירת הוצאה.";
         return;
     }
     if (!name || !category.value || !date.value) {
