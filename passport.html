@@ -5,34 +5,88 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyCar - תיק הרכב</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="maintenance-passport.css">
 </head>
 
 <body data-page="passport">
 
     <header class="main-header">
-        <nav class="main-nav">
-            <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
-            <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
-            <a href="maintenance.html"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
-            <a href="passport.html" aria-current="page"><i data-lucide="file-text"></i>תיק הרכב</a>
+        <a href="index.html" class="logo" aria-label="MyCar - דף הבית">
+            <div class="logo-icon">
+                <i data-lucide="car-front"></i>
+            </div>
+            <div>
+                <strong class="logo-name">MyCar</strong>
+                <span>ניהול הרכב שלי</span>
+            </div>
+        </a>
+
+        <nav class="main-nav" aria-label="ניווט ראשי">
+            <a href="index.html">
+                <i data-lucide="house"></i>
+                דף הבית
+            </a>
+            <a href="expenses.html">
+                <i data-lucide="database"></i>
+                הוצאות הרכב
+            </a>
+            <a href="maintenance.html">
+                <i data-lucide="wrench"></i>
+                תחזוקה ותזכורות
+            </a>
+            <a href="passport.html" class="active" aria-current="page">
+                <i data-lucide="file-text"></i>
+                תיק הרכב
+            </a>
         </nav>
+
+        <div class="header-actions">
+            <label for="user-select" class="user-switch-label">משתמש בסימולציה</label>
+            <select id="user-select" class="user-switch" aria-label="משתמש בסימולציה"></select>
+            <button type="button" id="logout-button" class="logout-button">
+                התנתקות
+                <i data-lucide="log-out"></i>
+            </button>
+        </div>
+
         <details class="mobile-navigation">
             <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
-            <nav class="main-nav">
-                <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
-                <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
-                <a href="maintenance.html"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
-                <a href="passport.html" aria-current="page"><i data-lucide="file-text"></i>תיק הרכב</a>
+            <nav class="main-nav" aria-label="ניווט ראשי (נייד)">
+                <a href="index.html">
+                    <i data-lucide="house"></i>
+                    דף הבית
+                </a>
+                <a href="expenses.html">
+                    <i data-lucide="database"></i>
+                    הוצאות הרכב
+                </a>
+                <a href="maintenance.html">
+                    <i data-lucide="wrench"></i>
+                    תחזוקה ותזכורות
+                </a>
+                <a href="passport.html" class="active" aria-current="page">
+                    <i data-lucide="file-text"></i>
+                    תיק הרכב
+                </a>
             </nav>
         </details>
     </header>
 
     <main>
-        <header>
-            <h1>תיק הרכב</h1>
-            <p>פרטי הרכב, הטיפולים והמסמכים הקשורים אליו במקום אחד.</p>
-            <p>המידע מיועד לנהגים המשויכים לרכב.</p>     
+        <header class="page-banner">
+            <div>
+                <h1>תיק הרכב</h1>
+                <p>פרטי הרכב, הטיפולים והמסמכים הקשורים אליו במקום אחד.</p>
+                <p>המידע מיועד לנהגים המשויכים לרכב.</p>
+            </div>
+            <div class="page-banner-icon">
+                <i data-lucide="folder-open"></i>
+            </div>
         </header>
 
         <section id="vehicle-details-section">
@@ -47,11 +101,16 @@
 
                 <dt><label for="vehicle-year-input">שנת ייצור</label></dt>
                 <dd>
-                    <!-- רשימת שנות הייצור מיועדת למילוי באמצעות קוד הסקריפט. -->
                     <select id="vehicle-year-input" name="year" required>
                         <option value="">בחר שנת ייצור</option>
                     </select>
                 </dd>
+
+                <dt>צבע</dt>
+                <dd id="vehicle-color">לא הוזן עדיין</dd>
+
+                <dt>בעל הרכב</dt>
+                <dd id="vehicle-owner">לא הוגדר</dd>
 
                 <dt>מספר רישוי</dt>
                 <dd id="vehicle-license-number">לא הוזן עדיין</dd>
@@ -78,6 +137,13 @@
                         name="model"
                         required
                     ><br>
+
+                    <label for="vehicle-color-input">צבע:</label>
+                    <input
+                        type="text"
+                        id="vehicle-color-input"
+                        name="color"
+                    >
 
                     <label for="vehicle-year-edit-input">שנת ייצור:</label>
                     <input
@@ -295,10 +361,23 @@
 
         <p id="passport-message" role="status" aria-live="polite"></p>
     </main>
-    <footer>
-        <p>MyCar - ניהול הרכב שלך במקום אחד</p>
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div>
+                <p class="footer-name"><strong>MyCar</strong></p>
+                <p>ניהול הרכב שלך במקום אחד</p>
+            </div>
+            <nav class="footer-nav">
+                <a href="index.html">דף הבית</a>
+                <a href="expenses.html">הוצאות הרכב</a>
+                <a href="maintenance.html">תחזוקה ותזכורות</a>
+                <a href="passport.html">תיק הרכב</a>
+            </nav>
+        </div>
     </footer>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+    <script src="mycar-data.js"></script>
+    <script src="site.js"></script>
     <script src="maintenance-passport.js"></script>
     <script>lucide.createIcons();</script>
 
