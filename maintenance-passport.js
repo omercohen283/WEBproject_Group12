@@ -1,7 +1,6 @@
 (() => {
     "use strict";
 
-    const STORAGE_KEY = "mycar-maintenance-passport";
     const page = document.body.dataset.page;
     const temporaryDocumentUrls = new Map();
     let storageWritable = true;
@@ -58,6 +57,7 @@
         }
     }
 
+    // קריאה ושמירה של הנתונים
     function normalizeData(parsed) {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
             throw new TypeError("נתוני התחזוקה השמורים אינם בפורמט תקין.");
@@ -91,6 +91,7 @@
                             type: documentRecord.type || "other",
                             date: documentRecord.date || "",
                             note: documentRecord.note || "",
+                            url: documentRecord.url || "",
                             isImage: typeof documentRecord.isImage === "boolean"
                                 ? documentRecord.isImage
                                 : isImageFileName(name)
@@ -102,8 +103,7 @@
 
     function loadData() {
         try {
-            const stored = localStorage.getItem(STORAGE_KEY);
-            return stored ? normalizeData(JSON.parse(stored)) : emptyData();
+            return normalizeData(myCarData.readMaintenance());
         } catch (error) {
             storageWritable = false;
             console.error("לא ניתן לקרוא את הנתונים השמורים.", error);
@@ -135,19 +135,18 @@
         const nextData = cloneData();
         update(nextData);
 
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
+        if (myCarData.writeMaintenance(nextData)) {
             data = nextData;
             return true;
-        } catch (error) {
-            console.error("לא ניתן לשמור נתונים ב-localStorage.", error);
-            if (error && error.name === "QuotaExceededError") {
-                showMessage("האחסון המקומי מלא. נסו להסיר מסמכים או לבחור קובץ קטן יותר.");
-            } else {
-                showMessage("שמירת הנתונים נכשלה. אפשר לנסות שוב.");
-            }
-            return false;
         }
+
+        console.error("לא ניתן לשמור את נתוני התחזוקה.", myCarData.lastError);
+        if (myCarData.lastError === "quota") {
+            showMessage("האחסון המקומי מלא. נסו להסיר מסמכים או לבחור קובץ קטן יותר.");
+        } else {
+            showMessage("שמירת הנתונים נכשלה. אפשר לנסות שוב.");
+        }
+        return false;
     }
 
     function createId() {
@@ -162,6 +161,7 @@
         return field ? field.value.trim() : "";
     }
 
+    // פונקציות עזר לתאריכים ולסכומים
     function formatDate(value) {
         if (!value) {
             return "לא צוין";
@@ -175,13 +175,13 @@
 
     function formatDocumentDate(value) {
         if (!value) {
-            return "Not specified";
+            return "לא צוין";
         }
 
         const date = new Date(`${value}T00:00:00`);
         return Number.isNaN(date.getTime())
             ? value
-            : new Intl.DateTimeFormat("en-GB", {
+            : new Intl.DateTimeFormat("he-IL", {
                 day: "numeric",
                 month: "long",
                 year: "numeric"
@@ -250,6 +250,28 @@
         parent.append(button);
     }
 
+    // מחיקה עם חלונית אישור
+    function recordTitle(collectionName, id) {
+        const record = data[collectionName].find((entry) => entry.id === id);
+        if (!record) {
+            return "";
+        }
+        if (collectionName === "reminders") {
+            return record.type || "תזכורת";
+        }
+        if (collectionName === "notes") {
+            return record.content || "הערה";
+        }
+        if (collectionName === "documents") {
+            return record.note || record.name || "מסמך";
+        }
+        return record.name || record.type || "טיפול";
+    }
+
+    function confirmDelete(collectionName, id, kind, onConfirm) {
+        askToDelete(kind, recordTitle(collectionName, id), onConfirm);
+    }
+
     function removeById(collectionName, id) {
         if (!id) {
             return false;
@@ -271,6 +293,7 @@
         });
     }
 
+    // הצגת תזכורות וטיפולים (דף התחזוקה)
     function renderReminders() {
         const list = getElement("reminders-list");
         const template = getElement("reminder-item-template");
@@ -597,7 +620,8 @@
             : next.plannedKilometer
                 ? ` — ${next.plannedKilometer} ק״מ`
                 : "";
-        nextSummary.textContent = `${next.name}${dueDetails} (${status})`;
+        const statusText = status === "מתוכנן" ? "" : ` (${status})`;
+        nextSummary.textContent = `${next.name}${dueDetails}${statusText}`;
     }
 
     function renderMaintenance() {
@@ -607,6 +631,7 @@
         renderCompletedTreatments();
     }
 
+    // אירועים של דף התחזוקה
     function installMaintenanceEvents() {
         const reminderForm = getElement("reminder-form");
         if (reminderForm) {
@@ -670,10 +695,16 @@
                     return;
                 }
                 const item = button.closest("[data-record-id]");
-                if (item && removeById("reminders", item.dataset.recordId)) {
-                    renderReminders();
-                    showMessage("התזכורת נמחקה.");
+                if (!item) {
+                    return;
                 }
+                const id = item.dataset.recordId;
+                confirmDelete("reminders", id, "התזכורת", () => {
+                    if (removeById("reminders", id)) {
+                        renderReminders();
+                        showMessage("התזכורת נמחקה.");
+                    }
+                });
             });
         }
 
@@ -774,11 +805,17 @@
                     return;
                 }
                 const item = button.closest("[data-record-id]");
-                if (item && removeById("plannedTreatments", item.dataset.recordId)) {
-                    renderPlannedTreatments();
-                    renderCompletedTreatments();
-                    showMessage("הטיפול המתוכנן נמחק.");
+                if (!item) {
+                    return;
                 }
+                const id = item.dataset.recordId;
+                confirmDelete("plannedTreatments", id, "הטיפול", () => {
+                    if (removeById("plannedTreatments", id)) {
+                        renderPlannedTreatments();
+                        renderCompletedTreatments();
+                        showMessage("הטיפול המתוכנן נמחק.");
+                    }
+                });
             });
         }
 
@@ -792,10 +829,16 @@
                     return;
                 }
                 const row = button.closest("[data-record-id]");
-                if (row && removeById("completedTreatments", row.dataset.recordId)) {
-                    renderCompletedTreatments();
-                    showMessage("הטיפול נמחק מההיסטוריה.");
+                if (!row) {
+                    return;
                 }
+                const id = row.dataset.recordId;
+                confirmDelete("completedTreatments", id, "הטיפול", () => {
+                    if (removeById("completedTreatments", id)) {
+                        renderCompletedTreatments();
+                        showMessage("הטיפול נמחק מההיסטוריה.");
+                    }
+                });
             });
         }
     }
@@ -808,6 +851,7 @@
         form.elements.namedItem("make").value = data.vehicle.make || "";
         form.elements.namedItem("model").value = data.vehicle.model || "";
         form.elements.namedItem("year").value = data.vehicle.year || "";
+        form.elements.namedItem("color").value = data.vehicle.color || "";
         form.elements.namedItem("licenseNumber").value =
             data.vehicle.licenseNumber || "";
         form.elements.namedItem("currentMileage").value =
@@ -833,12 +877,22 @@
         }
     }
 
+    // הצגת תיק הרכב
     function renderVehicle() {
         const makeModel = getElement("vehicle-make-model");
         const yearSelect = getElement("vehicle-year-input");
         const license = getElement("vehicle-license-number");
         const mileage = getElement("vehicle-current-mileage");
+        const color = getElement("vehicle-color");
+        const owner = getElement("vehicle-owner");
 
+        if (color) {
+            color.textContent = data.vehicle.color || "לא הוזן עדיין";
+        }
+        if (owner) {
+            const ownerDriver = myCarData.getOwner();
+            owner.textContent = ownerDriver ? ownerDriver.name : "לא הוגדר";
+        }
         if (makeModel) {
             makeModel.textContent = data.vehicle.make || data.vehicle.model
                 ? `${data.vehicle.make || ""} ${data.vehicle.model || ""}`.trim()
@@ -993,6 +1047,8 @@
 
             if (preview) {
                 link.href = preview.url;
+            } else if (documentRecord.url) {
+                link.href = documentRecord.url;
             } else {
                 link.href = "#";
                 link.setAttribute("aria-disabled", "true");
@@ -1012,6 +1068,19 @@
         refreshIcons();
     }
 
+    // הרשאות - עריכת פרטי הרכב רק לבעל הרכב
+    function applyOwnerRules() {
+        const isOwner = myCarData.isCurrentDriverOwner();
+        const editPanel = getElement("vehicle-edit-panel");
+        const yearSelect = getElement("vehicle-year-input");
+        if (editPanel) {
+            editPanel.style.display = isOwner ? "block" : "none";
+        }
+        if (yearSelect) {
+            yearSelect.disabled = !isOwner;
+        }
+    }
+
     function renderPassport() {
         renderVehicle();
         renderNotes();
@@ -1019,6 +1088,7 @@
         renderDocuments();
     }
 
+    // אירועים של דף תיק הרכב
     function installPassportEvents() {
         const editPanel = getElement("vehicle-edit-panel");
         if (editPanel) {
@@ -1051,6 +1121,7 @@
                     make: valueFrom(vehicleForm, "make"),
                     model: valueFrom(vehicleForm, "model"),
                     year: valueFrom(vehicleForm, "year"),
+                    color: valueFrom(vehicleForm, "color"),
                     licenseNumber: valueFrom(vehicleForm, "licenseNumber"),
                     currentMileage: valueFrom(vehicleForm, "currentMileage")
                 };
@@ -1136,10 +1207,16 @@
                     return;
                 }
                 const item = button.closest("[data-record-id]");
-                if (item && removeById("notes", item.dataset.recordId)) {
-                    renderNotes();
-                    showMessage("ההערה נמחקה.");
+                if (!item) {
+                    return;
                 }
+                const id = item.dataset.recordId;
+                confirmDelete("notes", id, "ההערה", () => {
+                    if (removeById("notes", id)) {
+                        renderNotes();
+                        showMessage("ההערה נמחקה.");
+                    }
+                });
             });
         }
 
@@ -1237,15 +1314,21 @@
                     return;
                 }
                 const row = button.closest("[data-record-id]");
-                if (row && removeById("documents", row.dataset.recordId)) {
-                    const preview = temporaryDocumentUrls.get(row.dataset.recordId);
-                    if (preview) {
-                        window.URL.revokeObjectURL(preview.url);
-                        temporaryDocumentUrls.delete(row.dataset.recordId);
-                    }
-                    renderDocuments();
-                    showMessage("המסמך נמחק.");
+                if (!row) {
+                    return;
                 }
+                const id = row.dataset.recordId;
+                confirmDelete("documents", id, "המסמך", () => {
+                    if (removeById("documents", id)) {
+                        const preview = temporaryDocumentUrls.get(id);
+                        if (preview) {
+                            window.URL.revokeObjectURL(preview.url);
+                            temporaryDocumentUrls.delete(id);
+                        }
+                        renderDocuments();
+                        showMessage("המסמך נמחק.");
+                    }
+                });
             });
         }
 
@@ -1257,12 +1340,24 @@
         });
     }
 
+    document.addEventListener("click", (event) => {
+        const closeButton = event.target.closest("[data-action='close-details']");
+        if (!closeButton) {
+            return;
+        }
+        const details = closeButton.closest("details");
+        if (details) {
+            details.open = false;
+        }
+    });
+
     if (page === "maintenance") {
         installMaintenanceEvents();
         renderMaintenance();
     } else if (page === "passport") {
         installPassportEvents();
         renderPassport();
+        applyOwnerRules();
     }
 
     refreshIcons();
