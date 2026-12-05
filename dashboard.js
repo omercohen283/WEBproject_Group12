@@ -1,94 +1,69 @@
-// ===== נתוני דמה (בחלק ג' הנתונים יגיעו מהשרת) =====
 
-const currentUser = "מיקה כהן";
-
-const car = {
-    makeModel: "יונדאי איוניק 5",
-    year: "2022",
-    number: "123-45-678",
-    kilometers: "96000"
-};
-
-const drivers = ["מיקה כהן", "נועם לוי", "דנה רוזן"];
-
-const currentMonth = "דצמבר 2026";
-
-// לכל הוצאה: מי שילם, ומה החלק של כל משתתף
-const expenses = [
-    {
-        category: "טיפולים ותחזוקה",
-        amount: 1150,
-        payer: "מיקה כהן",
-        shares: { "מיקה כהן": 750, "נועם לוי": 200, "דנה רוזן": 200 }
-    },
-    {
-        category: "דלק",
-        amount: 780,
-        payer: "נועם לוי",
-        shares: { "מיקה כהן": 260, "נועם לוי": 260, "דנה רוזן": 260 }
-    },
-    {
-        category: "חניה",
-        amount: 30,
-        payer: "דנה רוזן",
-        shares: { "מיקה כהן": 10, "נועם לוי": 10, "דנה רוזן": 10 }
-    }
-];
-
-// לכל תזכורת יש תאריך יעד (dueDate) או יעד בקילומטרים (dueKilometers)
-const reminders = [
-    { title: "טסט שנתי", date: "15 בדצמבר 2026", dueDate: "2026-12-15T00:00:00" },
-    { title: "חידוש ביטוח", date: "1 בינואר 2027", dueDate: "2027-01-01T00:00:00" },
-    { title: "טיפול תקופתי", date: "ב-100,000 ק\"מ", dueKilometers: 100000 }
-];
-
-
-// ===== הצגת הנתונים בעמוד =====
-
-function showUserName() {
-    document.getElementById("user-name").innerHTML = currentUser;
+// הגנה על טקסט שהמשתמש מקליד לפני שמכניסים אותו ל-innerHTML
+function escapeHtml(text) {
+    const helper = document.createElement("div");
+    helper.textContent = text;
+    return helper.innerHTML;
 }
 
+function getMakeModel(vehicle) {
+    return (vehicle.make + " " + vehicle.model).trim();
+}
+
+function showUserName() {
+    const driver = myCarData.getCurrentDriver();
+
+    if (driver != null) {
+        document.getElementById("user-name").innerHTML = escapeHtml(driver.name);
+    }
+}
+
+// הצגת הנתונים בכרטיסיות של דף הבית
 function showCarDetails() {
-    document.getElementById("car-make-model").innerHTML = car.makeModel;
-    document.getElementById("car-year").innerHTML = car.year;
-    document.getElementById("car-number").innerHTML = car.number;
-    document.getElementById("car-kilometers").innerHTML = car.kilometers + " ק\"מ";
+    const vehicle = myCarData.getVehicle();
+
+    document.getElementById("car-make-model").innerHTML = escapeHtml(getMakeModel(vehicle));
+    document.getElementById("car-year").innerHTML = escapeHtml(vehicle.year);
+    document.getElementById("car-color").innerHTML = escapeHtml(vehicle.color);
+
+    const owner = myCarData.getOwner();
+    if (owner != null) {
+        document.getElementById("car-owner").innerHTML = escapeHtml(owner.name);
+    }
+    document.getElementById("car-number").innerHTML = escapeHtml(vehicle.licenseNumber);
+    document.getElementById("car-kilometers").innerHTML = escapeHtml(vehicle.currentMileage) + " ק\"מ";
 }
 
 function showDrivers() {
     let listContent = "";
 
-    for (let driver of drivers) {
-        listContent += "<li><i data-lucide='user-round'></i>" + driver + "</li>";
+    const owner = myCarData.getOwner();
+
+    for (let driver of myCarData.getDrivers()) {
+        let ownerText = "";
+        if (owner != null && driver.id == owner.id) {
+            ownerText = " (בעלת הרכב)";
+        }
+        listContent += "<li><i data-lucide='user-round'></i>" + escapeHtml(driver.name) + ownerText + "</li>";
     }
 
     document.getElementById("drivers-list").innerHTML = listContent;
 }
 
 function showExpenses() {
-    let total = 0;
-    const categoryTotals = {};
-
-    // חישוב הסכום הכולל והסכום בכל קטגוריה
-    for (let expense of expenses) {
-        total += expense.amount;
-
-        if (categoryTotals[expense.category] == undefined) {
-            categoryTotals[expense.category] = 0;
-        }
-        categoryTotals[expense.category] += expense.amount;
-    }
-
+    const summary = myCarData.getMonthlySummary();
     let listContent = "";
 
-    for (let category in categoryTotals) {
-        const percent = categoryTotals[category] / total * 100;
+    for (let category of summary.categories) {
+        let percent = 0;
+        if (summary.totalCents > 0) {
+            percent = category.cents / summary.totalCents * 100;
+        }
 
         listContent += "<li class='expense-category'>" +
             "<div class='category-details'>" +
-            "<span>" + category + "</span>" +
-            "<span>" + categoryTotals[category] + " ₪</span>" +
+            "<span>" + category.label + "</span>" +
+            "<span>" + myCarData.formatMoney(category.cents) + "</span>" +
             "</div>" +
             "<div class='category-bar'>" +
             "<div class='category-progress' style='width: " + percent + "%'></div>" +
@@ -96,52 +71,34 @@ function showExpenses() {
             "</li>";
     }
 
-    document.getElementById("expenses-month").innerHTML = currentMonth;
-    document.getElementById("monthly-expenses").innerHTML = total + " ₪";
+    document.getElementById("expenses-month").innerHTML = summary.label;
+    document.getElementById("monthly-expenses").innerHTML = myCarData.formatMoney(summary.totalCents);
     document.getElementById("expense-categories-list").innerHTML = listContent;
 }
 
-// מחזירה אובייקט: לכל נהג אחר, מספר חיובי = חייב לי, מספר שלילי = אני חייבת לו
-function calculateBalances() {
-    const balances = {};
-
-    for (let driver of drivers) {
-        if (driver != currentUser) {
-            balances[driver] = 0;
-        }
-    }
-
-    for (let expense of expenses) {
-        if (expense.payer == currentUser) {
-            for (let participant in expense.shares) {
-                if (participant != currentUser) {
-                    balances[participant] += expense.shares[participant];
-                }
-            }
-        } else {
-            balances[expense.payer] -= expense.shares[currentUser];
-        }
-    }
-
-    return balances;
-}
-
+// יתרות מול כל נהג
 function showBalances() {
-    const balances = calculateBalances();
+    const currentDriver = myCarData.getCurrentDriver();
+    let balances = { rows: [], netCents: 0 };
+
+    if (currentDriver != null) {
+        balances = myCarData.getBalances(currentDriver.id);
+    }
+
     let owedToMe = 0;
     let iOwe = 0;
     let listContent = "";
 
-    for (let driver in balances) {
-        if (balances[driver] > 0) {
-            owedToMe += balances[driver];
-            listContent += "<li><span>" + driver + " – חוב אליי</span>" +
-                "<span class='balance-amount positive'>" + balances[driver] + " ₪</span></li>";
-        } else if (balances[driver] < 0) {
-            const debt = balances[driver] * -1;
+    for (let row of balances.rows) {
+        if (row.cents > 0) {
+            owedToMe += row.cents;
+            listContent += "<li><span>" + escapeHtml(row.name) + " חייב לי</span>" +
+                "<span class='balance-amount positive'>" + myCarData.formatMoney(row.cents) + "</span></li>";
+        } else if (row.cents < 0) {
+            const debt = row.cents * -1;
             iOwe += debt;
-            listContent += "<li><span>אני חייבת ל" + driver + "</span>" +
-                "<span class='balance-amount negative'>" + debt + " ₪</span></li>";
+            listContent += "<li><span>חייב ל-" + escapeHtml(row.name) + "</span>" +
+                "<span class='balance-amount negative'>" + myCarData.formatMoney(debt) + "</span></li>";
         }
     }
 
@@ -154,22 +111,21 @@ function showBalances() {
         netElement.setAttribute("class", "negative");
     }
 
-    netElement.innerHTML = netBalance + " ₪";
-    document.getElementById("owed-to-me").innerHTML = owedToMe + " ₪";
-    document.getElementById("i-owe").innerHTML = iOwe + " ₪";
+    netElement.innerHTML = myCarData.formatBalance(netBalance);
+    document.getElementById("owed-to-me").innerHTML = myCarData.formatMoney(owedToMe);
+    document.getElementById("i-owe").innerHTML = myCarData.formatMoney(iOwe);
     document.getElementById("drivers-balances-list").innerHTML = listContent;
 }
 
-// מחזירה כמה ימים נשארו עד התאריך, או 1- אם התאריך כבר עבר
+// תזכורות קרובות - חישוב כמה ימים נשארו
 function calculateDaysLeft(dueDate) {
     const millisecondsInDay = 1000 * 60 * 60 * 24;
-    const difference = new Date(dueDate) - new Date(); // ההפרש במילישניות
+    const difference = new Date(dueDate) - new Date();
 
     if (difference <= -millisecondsInDay) {
         return -1;
     }
 
-    // ספירת הימים, כולל יום שהתחיל חלקית
     let days = 0;
     while (days * millisecondsInDay < difference) {
         days++;
@@ -178,10 +134,13 @@ function calculateDaysLeft(dueDate) {
     return days;
 }
 
-// מחזירה את הטקסט שמוצג ליד התזכורת
-function getTimeLeftText(reminder) {
-    if (reminder.dueKilometers != undefined) {
-        const kilometersLeft = reminder.dueKilometers - car.kilometers;
+function getTimeLeftText(item) {
+    if (item.date == "") {
+        if (item.kilometer == "") {
+            return "";
+        }
+
+        const kilometersLeft = Number(item.kilometer) - Number(myCarData.getVehicle().currentMileage);
 
         if (kilometersLeft > 0) {
             return "עוד " + kilometersLeft + " ק\"מ";
@@ -189,7 +148,7 @@ function getTimeLeftText(reminder) {
         return "הגיע מועד הטיפול";
     }
 
-    const daysLeft = calculateDaysLeft(reminder.dueDate);
+    const daysLeft = calculateDaysLeft(item.date + "T00:00:00");
 
     if (daysLeft < 0) {
         return "המועד עבר";
@@ -201,26 +160,60 @@ function getTimeLeftText(reminder) {
     return "עוד " + daysLeft + " ימים";
 }
 
+function getUpcomingItems() {
+    const items = [];
+
+    for (let reminder of myCarData.getReminders()) {
+        items.push({ title: reminder.type, date: reminder.date, kilometer: reminder.kilometer });
+    }
+
+    for (let treatment of myCarData.getPlannedTreatments()) {
+        items.push({ title: treatment.name, date: treatment.plannedDate, kilometer: treatment.plannedKilometer });
+    }
+
+    items.sort(function (first, second) {
+        if (first.date == "" && second.date == "") {
+            return 0;
+        } else if (first.date == "") {
+            return 1;
+        } else if (second.date == "") {
+            return -1;
+        }
+        return first.date < second.date ? -1 : 1;
+    });
+
+    return items;
+}
+
 function showReminders() {
     let listContent = "";
 
-    for (let reminder of reminders) {
+    for (let item of getUpcomingItems()) {
+        let details = "ללא תאריך";
+        if (item.date != "") {
+            details = myCarData.formatLongDate(item.date);
+        }
+        if (item.kilometer != "") {
+            details += " · " + item.kilometer + " ק\"מ";
+        }
+
         listContent += "<li>" +
             "<div class='reminder-details'>" +
-            "<strong>" + reminder.title + "</strong>" +
-            "<span>" + reminder.date + "</span>" +
+            "<strong>" + escapeHtml(item.title) + "</strong>" +
+            "<span>" + details + "</span>" +
             "</div>" +
-            "<span class='reminder-date'>" + getTimeLeftText(reminder) + "</span>" +
+            "<span class='reminder-date'>" + getTimeLeftText(item) + "</span>" +
             "</li>";
+    }
+
+    if (listContent == "") {
+        listContent = "<li>אין כרגע תזכורות להצגה.</li>";
     }
 
     document.getElementById("upcoming-reminders-list").innerHTML = listContent;
 }
 
-
-// ===== אינטראקציה 1: עריכת פרטי הרכב =====
-
-// פותחת את הטופס אם הוא סגור, וסוגרת אם הוא פתוח
+// הצגה והסתרה של טפסים עם display
 function toggleElement(elementId) {
     const element = document.getElementById(elementId);
 
@@ -231,12 +224,14 @@ function toggleElement(elementId) {
     }
 }
 
+// עריכת פרטי הרכב
 function openVehicleForm() {
-    // מילוי השדות בפרטים הקיימים
-    document.getElementById("make-model-input").value = car.makeModel;
-    document.getElementById("year-input").value = car.year;
-    document.getElementById("number-input").value = car.number;
-    document.getElementById("kilometers-input").value = car.kilometers;
+    const vehicle = myCarData.getVehicle();
+
+    document.getElementById("make-model-input").value = getMakeModel(vehicle);
+    document.getElementById("year-input").value = vehicle.year;
+    document.getElementById("number-input").value = vehicle.licenseNumber;
+    document.getElementById("kilometers-input").value = vehicle.currentMileage;
     document.getElementById("vehicle-message").innerHTML = "";
 
     toggleElement("vehicle-form");
@@ -255,20 +250,37 @@ function saveVehicle() {
         return;
     }
 
-    car.makeModel = makeModel;
-    car.year = year;
-    car.number = number;
-    car.kilometers = kilometers;
+    let make = makeModel;
+    let model = "";
+    const spaceIndex = makeModel.indexOf(" ");
+    if (spaceIndex != -1) {
+        make = makeModel.slice(0, spaceIndex);
+        model = makeModel.slice(spaceIndex + 1).trim();
+    }
+
+    const result = myCarData.saveVehicle({
+        make: make,
+        model: model,
+        year: year,
+        licenseNumber: number,
+        currentMileage: kilometers,
+        color: myCarData.getVehicle().color
+    });
+
+    if (!result.ok) {
+        message.setAttribute("class", "form-message negative");
+        message.innerHTML = escapeHtml(result.error);
+        return;
+    }
+
     showCarDetails();
-    showReminders(); // הקילומטרים שנשארו עד הטיפול תלויים בקילומטראז'
+    showReminders();
 
     message.setAttribute("class", "form-message positive");
     message.innerHTML = "פרטי הרכב עודכנו בהצלחה";
 }
 
-
-// ===== אינטראקציה 2: ניהול נהגים =====
-
+// ניהול נהגים
 function openDriverForm() {
     document.getElementById("driver-message").innerHTML = "";
     toggleElement("driver-form");
@@ -277,49 +289,41 @@ function openDriverForm() {
 function addDriver() {
     const input = document.getElementById("driver-name-input");
     const message = document.getElementById("driver-message");
-    const name = input.value;
 
-    if (name == "") {
+    const result = myCarData.addDriver(input.value);
+
+    if (!result.ok) {
         message.setAttribute("class", "form-message negative");
-        message.innerHTML = "יש להזין שם נהג";
+        message.innerHTML = escapeHtml(result.error);
         return;
     }
 
-    if (drivers.includes(name)) {
-        message.setAttribute("class", "form-message negative");
-        message.innerHTML = "הנהג כבר קיים ברשימה";
-        return;
-    }
-
-    drivers.push(name);
     showDrivers();
-    lucide.createIcons(); // יצירת האייקונים ברשימה החדשה
+    showBalances();
+    lucide.createIcons();
 
     input.value = "";
     message.setAttribute("class", "form-message positive");
     message.innerHTML = "הנהג נוסף בהצלחה";
 }
 
-
-// ===== התנתקות =====
-
-function logout() {
-    alert("התנתקת מהמערכת");
+// רק בעל הרכב רואה את כפתורי העריכה והניהול
+function applyOwnerRules() {
+    let display = "none";
+    if (myCarData.isCurrentDriverOwner()) {
+        display = "inline-block";
+    }
+    document.getElementById("edit-vehicle-button").style.display = display;
+    document.getElementById("manage-drivers-button").style.display = display;
 }
-
-
-// ===== חיבור האירועים לכפתורים =====
 
 document.getElementById("edit-vehicle-button").addEventListener("click", openVehicleForm);
 document.getElementById("save-vehicle-button").addEventListener("click", saveVehicle);
 document.getElementById("manage-drivers-button").addEventListener("click", openDriverForm);
 document.getElementById("add-driver-button").addEventListener("click", addDriver);
-document.getElementById("logout-button").addEventListener("click", logout);
-
-
-// ===== טעינת העמוד =====
 
 showUserName();
+applyOwnerRules();
 showCarDetails();
 showDrivers();
 showExpenses();
