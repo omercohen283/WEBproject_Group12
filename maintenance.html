@@ -5,34 +5,88 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyCar - תחזוקה ותזכורות</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="maintenance-passport.css">
 </head>
 
 <body data-page="maintenance">
 
     <header class="main-header">
-        <nav class="main-nav">
-            <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
-            <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
-            <a href="maintenance.html" aria-current="page"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
-            <a href="passport.html"><i data-lucide="file-text"></i>תיק הרכב</a>
+        <a href="index.html" class="logo" aria-label="MyCar - דף הבית">
+            <div class="logo-icon">
+                <i data-lucide="car-front"></i>
+            </div>
+            <div>
+                <strong class="logo-name">MyCar</strong>
+                <span>ניהול הרכב שלי</span>
+            </div>
+        </a>
+
+        <nav class="main-nav" aria-label="ניווט ראשי">
+            <a href="index.html">
+                <i data-lucide="house"></i>
+                דף הבית
+            </a>
+            <a href="expenses.html">
+                <i data-lucide="database"></i>
+                הוצאות הרכב
+            </a>
+            <a href="maintenance.html" class="active" aria-current="page">
+                <i data-lucide="wrench"></i>
+                תחזוקה ותזכורות
+            </a>
+            <a href="passport.html">
+                <i data-lucide="file-text"></i>
+                תיק הרכב
+            </a>
         </nav>
+
+        <div class="header-actions">
+            <label for="user-select" class="user-switch-label">משתמש בסימולציה</label>
+            <select id="user-select" class="user-switch" aria-label="משתמש בסימולציה"></select>
+            <button type="button" id="logout-button" class="logout-button">
+                התנתקות
+                <i data-lucide="log-out"></i>
+            </button>
+        </div>
+
         <details class="mobile-navigation">
             <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
-            <nav class="main-nav">
-                <a href="index.html"><i data-lucide="house"></i>דף הבית</a>
-                <a href="expenses.html"><i data-lucide="database"></i>הוצאות הרכב</a>
-                <a href="maintenance.html" aria-current="page"><i data-lucide="wrench"></i>תחזוקה ותזכורות</a>
-                <a href="passport.html"><i data-lucide="file-text"></i>תיק הרכב</a>
+            <nav class="main-nav" aria-label="ניווט ראשי (נייד)">
+                <a href="index.html">
+                    <i data-lucide="house"></i>
+                    דף הבית
+                </a>
+                <a href="expenses.html">
+                    <i data-lucide="database"></i>
+                    הוצאות הרכב
+                </a>
+                <a href="maintenance.html" class="active" aria-current="page">
+                    <i data-lucide="wrench"></i>
+                    תחזוקה ותזכורות
+                </a>
+                <a href="passport.html">
+                    <i data-lucide="file-text"></i>
+                    תיק הרכב
+                </a>
             </nav>
         </details>
     </header>
 
     <main>
-        <header>
-            <h1>תחזוקה ותזכורות</h1>
-            <p>ניהול התזכורות והטיפולים של הרכב.</p>
-            <p>המידע בעמוד משותף לנהגים המשויכים לרכב.</p>
+        <header class="page-banner">
+            <div>
+                <h1>תחזוקה ותזכורות</h1>
+                <p>ניהול התזכורות והטיפולים של הרכב.</p>
+                <p>המידע בעמוד משותף לנהגים המשויכים לרכב.</p>
+            </div>
+            <div class="page-banner-icon">
+                <i data-lucide="wrench"></i>
+            </div>
         </header>
 
         <section id="reminders-section">
@@ -47,8 +101,8 @@
                 <label for="reminder-type">סוג התזכורת:</label>
                 <select id="reminder-type" name="reminderType" required>
                     <option value="">בחר סוג תזכורת</option>
-                    <option value="test">טסט</option>
-                    <option value="insurance">ביטוח</option>
+                    <option value="טסט לרכב">טסט לרכב</option>
+                    <option value="חידוש ביטוח">חידוש ביטוח</option>
                 </select><br>
 
                 <label for="reminder-date">תאריך יעד:</label>
@@ -74,7 +128,6 @@
             <ul id="reminders-list">
                 <li>אין כרגע תזכורות להצגה.</li>
             </ul>
-            <!-- התבנית מוסתרת עד שקוד הסקריפט משכפל אותה, ממלא את פרטי התזכורת ומוסיף אותה לרשימה. -->
 <template id="reminder-item-template">
                 <li class="reminder-item">
                     <h3 data-reminder-name></h3>
@@ -85,6 +138,7 @@
                         <summary><i data-lucide="pencil"></i> שינוי התזכורת</summary>
 
                         <form class="reminder-edit-form">
+                            <button type="button" class="close-form-button" data-action="close-details" aria-label="סגירת הטופס" title="סגירה"><i data-lucide="x"></i></button>
                             <label>
                                 תאריך יעד חדש:
                                 <input
@@ -148,7 +202,6 @@
             <ul id="planned-treatments-list">
                 <li>אין כרגע טיפולים מתוכננים להצגה.</li>
             </ul>
-            <!-- תבנית לטיפול מתוכנן, הכוללת טפסים לעדכון הטיפול ולסימונו כבוצע. -->
             <template id="planned-treatment-template">
                 <li class="planned-treatment">
                     <h3 data-treatment-name></h3>
@@ -159,6 +212,7 @@
                         <summary><i data-lucide="pencil"></i> שינוי תאריך או קילומטראז׳</summary>
 
                         <form class="treatment-edit-form">
+                            <button type="button" class="close-form-button" data-action="close-details" aria-label="סגירת הטופס" title="סגירה"><i data-lucide="x"></i></button>
                             <label>
                                 תאריך יעד חדש:
                                 <input
@@ -185,6 +239,7 @@
                         <summary><i data-lucide="check-circle-2"></i> סימון כבוצע</summary>
 
                         <form class="treatment-completion-form">
+                            <button type="button" class="close-form-button" data-action="close-details" aria-label="סגירת הטופס" title="סגירה"><i data-lucide="x"></i></button>
                             <label>
                                 תאריך ביצוע:
                                 <input
@@ -258,11 +313,24 @@
 
         <p id="maintenance-message" role="status" aria-live="polite"></p>
     </main>
-    <footer>
-    <p>MyCar - ניהול הרכב שלך במקום אחד</p>
-</footer>
-<script src="https://unpkg.com/lucide@latest"></script>
-<script src="maintenance-passport.js"></script>
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div>
+                <p class="footer-name"><strong>MyCar</strong></p>
+                <p>ניהול הרכב שלך במקום אחד</p>
+            </div>
+            <nav class="footer-nav">
+                <a href="index.html">דף הבית</a>
+                <a href="expenses.html">הוצאות הרכב</a>
+                <a href="maintenance.html">תחזוקה ותזכורות</a>
+                <a href="passport.html">תיק הרכב</a>
+            </nav>
+        </div>
+    </footer>
+<script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+<script src="mycar-data.js"></script>
+<script src="site.js"></script>
+    <script src="maintenance-passport.js"></script>
 <script>lucide.createIcons();</script>
 
 </body>
