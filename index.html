@@ -5,15 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MyCar - דף הבית</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="dashboard.css">
+    <script src="mycar-data.js" defer></script>
+    <script src="site.js" defer></script>
     <script src="dashboard.js" defer></script>
 </head>
 
 <body>
 
+    <!-- כותרת עליונה (זהה בכל העמודים) -->
     <header class="main-header">
-        <div class="logo">
+        <a href="index.html" class="logo" aria-label="MyCar - דף הבית">
             <div class="logo-icon">
                 <i data-lucide="car-front"></i>
             </div>
@@ -21,10 +28,10 @@
                 <strong class="logo-name">MyCar</strong>
                 <span>ניהול הרכב שלי</span>
             </div>
-        </div>
+        </a>
 
-        <nav class="main-nav">
-            <a href="index.html" class="active">
+        <nav class="main-nav" aria-label="ניווט ראשי">
+            <a href="index.html" class="active" aria-current="page">
                 <i data-lucide="house"></i>
                 דף הבית
             </a>
@@ -43,6 +50,8 @@
         </nav>
 
         <div class="header-actions">
+            <label for="user-select" class="user-switch-label">משתמש בסימולציה</label>
+            <select id="user-select" class="user-switch" aria-label="משתמש בסימולציה"></select>
             <button type="button" id="logout-button" class="logout-button">
                 התנתקות
                 <i data-lucide="log-out"></i>
@@ -51,8 +60,8 @@
 
         <details class="mobile-navigation">
             <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
-            <nav class="main-nav">
-                <a href="index.html" class="active">
+            <nav class="main-nav" aria-label="ניווט ראשי (נייד)">
+                <a href="index.html" class="active" aria-current="page">
                     <i data-lucide="house"></i>
                     דף הבית
                 </a>
@@ -77,12 +86,12 @@
         <header class="hero">
             <div class="hero-text">
                 <p class="welcome-message">
-                    שלום <span id="user-name"></span>
+                    שלום, <span id="user-name"></span>
                 </p>
                 <h1>הרכב שלך, מסודר במקום אחד</h1>
                 <p>הוצאות, תזכורות ופרטי הרכב, משותפים לכל הנהגים.</p>
                 <div class="hero-actions">
-                    <a href="expenses.html" class="hero-button hero-primary">הוספת הוצאה</a>
+                    <a href="expenses.html#new" class="hero-button hero-primary">הוספת הוצאה</a>
                     <a href="passport.html" class="hero-button hero-secondary">לתיק הרכב</a>
                 </div>
             </div>
@@ -91,6 +100,7 @@
             </div>
         </header>
 
+        <!-- כרטיסיות דף הבית -->
         <div class="dashboard-grid">
 
             <section class="car-card">
@@ -107,6 +117,8 @@
                 <ul class="car-details">
                     <li>יצרן ודגם <span id="car-make-model"></span></li>
                     <li>שנת ייצור <span id="car-year"></span></li>
+                    <li>צבע <span id="car-color"></span></li>
+                    <li>בעל הרכב <span id="car-owner"></span></li>
                     <li>מספר רישוי <span id="car-number"></span></li>
                     <li>קילומטראז׳ <span id="car-kilometers"></span></li>
                 </ul>
@@ -115,7 +127,6 @@
                     עריכת פרטי הרכב
                 </button>
 
-                <!-- return false: השליחה לא מרעננת את העמוד (אין עדיין שרת) -->
                 <form id="vehicle-form" class="dashboard-form" onsubmit="return false">
                     <label for="make-model-input">יצרן ודגם</label>
                     <input type="text" id="make-model-input" name="make-model">
@@ -151,7 +162,6 @@
                     ניהול נהגים
                 </button>
 
-                <!-- return false: השליחה לא מרעננת את העמוד (אין עדיין שרת) -->
                 <form id="driver-form" class="dashboard-form" onsubmit="return false">
                     <label for="driver-name-input">שם הנהג החדש</label>
                     <input type="text" id="driver-name-input" name="driver-name">
@@ -201,7 +211,7 @@
                     </li>
 
                     <li class="balance-item owe-card">
-                        <p>אני חייבת</p>
+                        <p>חייב לאחרים</p>
                         <span id="i-owe"></span>
                     </li>
 
@@ -246,7 +256,7 @@
                 </header>
 
                 <nav>
-                    <a href="expenses.html" class="action-button primary-action">
+                    <a href="expenses.html#new" class="action-button primary-action">
                         <span>הוספת הוצאה</span>
                         <i data-lucide="plus"></i>
                     </a>
@@ -262,6 +272,7 @@
 
     </main>
 
+    <!-- תחתית -->
     <footer class="site-footer">
         <div class="footer-content">
             <div>
@@ -277,7 +288,7 @@
         </div>
     </footer>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
 
 </body>
 </html>
