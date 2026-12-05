@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyCar - התחברות</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="site.css">
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <main class="login-page">
+        <form id="login-form" class="login-card">
+            <div class="logo-icon">
+                <i data-lucide="car-front"></i>
+            </div>
+            <h1>MyCar</h1>
+            <p>התחברות לסימולציה</p>
+
+            <label for="username">שם משתמש</label>
+            <input type="text" id="username" readonly>
+
+            <label for="password">סיסמה</label>
+            <input type="password" id="password" value="1234" readonly>
+
+            <button type="submit">התחברות</button>
+        </form>
+    </main>
+
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+    <script src="mycar-data.js"></script>
+    <script src="login.js"></script>
+</body>
+</html>
