@@ -29,7 +29,7 @@ function changeUser() {
 }
 
 function logout() {
-    alert("התנתקת מהמערכת");
+    window.location.href = "login.html";
 }
 
 let confirmModal = null;
