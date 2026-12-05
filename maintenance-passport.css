@@ -1,128 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap');
-
-/* הגדרות בסיס לשני העמודים */
-:root {
-    --primary-yellow: #F5C542;
-    --dark-gray: #242424;
-    --cream-background: #F8F7F2;
-    --white: #FFFFFF;
-    --secondary-gray: #8A9189;
-    --light-border: #E8E5DC;
-    --light-yellow: #FFF2D5;
-    --light-green: #E2F1E4;
-    --light-red: #F9E3E5;
-    --green: #34834B;
-    --red: #C64D55;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    direction: rtl;
-    background-color: var(--cream-background);
-    color: var(--dark-gray);
-    font-family: "Heebo", sans-serif;
-    font-weight: 400;
-    line-height: 1.5;
-}
-
-button,
-input,
-select,
-textarea {
-    font-family: "Heebo", sans-serif;
-    font-size: 1rem;
-    font-weight: 400;
-    color: var(--dark-gray);
-}
-
-/* סרגל הניווט */
-body > header {
-    background-color: var(--cream-background);
-    border-bottom: 1px solid var(--light-border);
-    padding: 10px 24px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-body > header h2 {
-    margin: 0;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--dark-gray);
-}
-
-body > header nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    padding: 8px 20px;
-    background-color: var(--white);
-    border: 1px solid var(--light-border);
-    border-radius: 30px;
-}
-
-body > header > .mobile-navigation {
-    display: none;
-}
-
-body > header .mobile-navigation summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-}
-
-body > header nav a {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    text-decoration: none;
-    color: var(--dark-gray);
-    font-size: 14px;
-    font-weight: 400;
-    transition: background-color 0.2s ease;
-}
-
-body > header nav a:hover {
-    background-color: var(--cream-background);
-}
-
-body[data-page="maintenance"] > header nav a[href="maintenance.html"],
-body[data-page="passport"] > header nav a[href="passport.html"] {
-    background-color: var(--light-yellow);
-    padding: 8px 14px;
-    border-radius: 20px;
-    color: var(--dark-gray);
-    font-weight: 700;
-}
-
-/* פריסת אזור התוכן */
+/* פריסת העמוד */
 main {
-    padding-inline: 20px;
-    padding-block: 32px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
-    align-items: start; /* כל כרטיסייה שומרת על גובה התוכן שלה כברירת מחדל. */;
+    align-items: start;;
 }
 
 body[data-page="passport"] > main {
     grid-template-columns: minmax(0, 1fr);
 }
 
-/* כותרת העמוד והאזורים שתופסים רוחב מלא */
-main > header,
+main > .page-banner,
 #reminders-section,
 #planned-treatments-section,
 #completed-treatments-section,
@@ -133,40 +21,6 @@ main > header,
 #maintenance-message,
 #passport-message {
     grid-column: 1 / -1;
-}
-
-main > header {
-    margin-bottom: 8px;
-}
-
-main > header h1 {
-    margin: 0 0 6px 0;
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--dark-gray);
-}
-
-main > header p {
-    margin: 2px 0;
-    color: var(--secondary-gray);
-    font-size: 0.95rem;
-}
-
-/* כרטיסיות וכותרות */
-main > section,
-main > aside {
-    min-width: 0;
-    padding: 24px;
-    background-color: var(--white);
-    border: 1px solid var(--secondary-gray);
-    border-radius: 16px;
-}
-
-main > section h2 {
-    margin: 0 0 4px 0;
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--dark-gray);
 }
 
 main > section > p {
@@ -182,7 +36,7 @@ main > section h3 {
     color: var(--dark-gray);
 }
 
-/* טפסים ושדות קלט */
+/* טפסים */
 form {
     background-color: var(--cream-background);
     border: 1px solid var(--secondary-gray);
@@ -240,7 +94,6 @@ textarea:focus {
     border-color: var(--dark-gray);
 }
 
-/* כפתורים */
 button {
     align-self: flex-start;
     margin-top: 10px;
@@ -264,7 +117,7 @@ details button {
     color: var(--dark-gray);
 }
 
-/* תזכורות וטיפולים מתוכננים בעמוד התחזוקה */
+/* רשימות תזכורות וטיפולים */
 #reminders-list {
     list-style: none;
     padding: 0;
@@ -327,7 +180,6 @@ details button {
     color: var(--secondary-gray);
 }
 
-/* אזורי פרטים נפתחים */
 details {
     margin-top: 0;
 }
@@ -360,7 +212,7 @@ details[open] form {
     background-color: var(--white);
 }
 
-/* טבלאות היסטוריית טיפולים ומסמכי רכב */
+/* טבלאות */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -422,7 +274,7 @@ tbody tr:last-child td {
     white-space: nowrap;
 }
 
-/* עיצוב הכרטיסיות בעמוד תיק הרכב */
+/* פרטי הרכב */
 dl {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -461,6 +313,7 @@ dd select {
     text-align: center;
     text-align-last: center;
 }
+
 #passport-roles-note {
     background-color: var(--white);
     border: 2px solid var(--primary-yellow);
@@ -541,7 +394,6 @@ a[data-document-link]:hover {
     margin: 12px 0 0;
 }
 
-/* פריסת תיק הרכב בשלוש עמודות במסכים רחבים */
 @media (min-width: 960px) {
     body[data-page="passport"] > main {
         grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
@@ -554,14 +406,37 @@ a[data-document-link]:hover {
         gap: 16px;
     }
 
-    body[data-page="passport"] > main > header { grid-area: heading; }
-    #vehicle-details-section { grid-area: details; }
-    #passport-roles-note { grid-area: roles; }
-    #passport-treatment-history-section { grid-area: history; }
-    #vehicle-documents-section { grid-area: documents; }
-    #document-upload-section { grid-area: upload; }
-    #vehicle-notes-section { grid-area: notes; }
-    #passport-message { grid-area: message; }
+    body[data-page="passport"] > main > .page-banner {
+        grid-area: heading;
+    }
+
+    #vehicle-details-section {
+        grid-area: details;
+    }
+
+    #passport-roles-note {
+        grid-area: roles;
+    }
+
+    #passport-treatment-history-section {
+        grid-area: history;
+    }
+
+    #vehicle-documents-section {
+        grid-area: documents;
+    }
+
+    #document-upload-section {
+        grid-area: upload;
+    }
+
+    #vehicle-notes-section {
+        grid-area: notes;
+    }
+
+    #passport-message {
+        grid-area: message;
+    }
 
     #vehicle-details-section,
     #vehicle-documents-section,
@@ -581,42 +456,10 @@ a[data-document-link]:hover {
     }
 }
 
-body > footer {
-    background-color: var(--white);
-    border-top: 1px solid var(--secondary-gray);
-    padding: 16px 24px;
-    margin-top: 32px;
-    text-align: center;
-    color: var(--secondary-gray);
-    font-size: 0.9rem;
-}
-
-body > footer p {
-    margin: 0;
-}
-
-/* סמלים בכותרות ובפעולות */
 main > section h2 {
     display: flex;
     align-items: center;
     gap: 12px;
-}
-
-.section-icon {
-    width: 38px;
-    height: 38px;
-    background-color: var(--primary-yellow);
-    color: var(--dark-gray);
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.section-icon svg {
-    width: 20px;
-    height: 20px;
 }
 
 #reminders-list p,
@@ -648,16 +491,7 @@ summary svg {
     flex-shrink: 0;
 }
 
-/* התאמות למסכים צרים */
-@media (max-width: 700px) {
-    body > header {
-        padding: 12px 16px;
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-    }
-
-    /* התאמת גודל לחיצה למסך מגע */
+@media (max-width: 768px) {
     input[type="text"],
     input[type="date"],
     input[type="number"],
@@ -669,29 +503,7 @@ summary svg {
         font-size: 16px;
     }
 
-    body > header > .main-nav {
-        display: none;
-    }
-
-    body > header > .mobile-navigation {
-        display: block;
-    }
-
-    body > header .mobile-navigation nav {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 6px;
-        margin-top: 8px;
-    }
-
-    body > header nav a {
-        text-align: center;
-        padding: 10px;
-    }
-
     main {
-        padding-inline: 16px;
-        padding-block: 20px;
         grid-template-columns: 1fr;
         gap: 16px;
     }
@@ -730,8 +542,70 @@ summary svg {
         max-width: 100%;
         overflow-x: auto;
     }
+
     #passport-roles-note {
         flex-direction: column;
         text-align: center;
+    }
+}
+
+/* כפתורי מחיקה וסגירה */
+button[data-action^="delete"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 14px;
+    background-color: var(--white);
+    color: var(--red);
+    border: 1px solid var(--red);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+button[data-action^="delete"]:hover {
+    background-color: var(--red);
+    color: var(--white);
+}
+
+button[data-action^="delete"] svg {
+    width: 16px;
+    height: 16px;
+}
+
+form {
+    position: relative;
+}
+
+.close-form-button {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--white);
+    color: var(--dark-gray);
+    border: 1px solid var(--light-border);
+}
+
+.close-form-button:hover {
+    background-color: var(--light-red);
+    border-color: var(--red);
+}
+
+.close-form-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+@media (max-width: 768px) {
+    table {
+        display: block;
+        overflow-x: auto;
     }
 }
