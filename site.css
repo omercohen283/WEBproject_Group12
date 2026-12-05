@@ -1,0 +1,605 @@
+/* צבעים ומשתנים לכל האתר */
+:root {
+    --primary-yellow: #F5C542;
+    --dark-gray: #242424;
+    --cream-background: #F8F7F2;
+    --white: #FFFFFF;
+    --secondary-gray: #8A9189;
+    --light-border: #E8E5DC;
+    --light-yellow: #FFF2D5;
+    --light-green: #E2F1E4;
+    --light-red: #F9E3E5;
+    --green: #34834B;
+    --red: #C64D55;
+    --card-shadow: 0 1px 3px rgba(36, 36, 36, 0.05);
+    --card-shadow-hover: 0 12px 28px rgba(36, 36, 36, 0.10);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    direction: rtl;
+    font-family: "Heebo", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: var(--cream-background);
+    color: var(--dark-gray);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: "Heebo", sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--dark-gray);
+}
+
+main {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 0 32px 32px;
+}
+
+/* כותרת עליונה: לוגו, ניווט ופעולות */
+.main-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 10px 32px;
+    background-color: rgba(248, 247, 242, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--light-border);
+    box-shadow: 0 2px 12px rgba(36, 36, 36, 0.04);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.logo-name {
+    display: block;
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.logo span {
+    font-size: 12px;
+    color: var(--secondary-gray);
+}
+
+.logo-icon {
+    width: 40px;
+    height: 40px;
+    background-color: var(--primary-yellow);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s;
+}
+
+.logo:hover .logo-icon {
+    transform: rotate(-8deg) scale(1.08);
+}
+
+.main-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background-color: var(--white);
+    border: 1px solid var(--light-border);
+    border-radius: 30px;
+}
+
+.main-nav a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 20px;
+    text-decoration: none;
+    color: var(--dark-gray);
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.main-nav a:hover {
+    background-color: var(--light-yellow);
+}
+
+.main-nav a.active,
+.main-nav a[aria-current="page"] {
+    background-color: var(--light-yellow);
+    font-weight: 700;
+}
+
+.main-nav i,
+.main-nav svg {
+    width: 16px;
+    height: 16px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-inline-start: auto;
+}
+
+.user-switch-label {
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.main-header .user-switch {
+    width: auto;
+    min-height: 0;
+    border: 1px solid var(--light-border);
+    border-radius: 20px;
+    padding: 8px 12px;
+    font-size: 14px;
+    background-color: var(--white);
+    cursor: pointer;
+}
+
+.main-header .logout-button {
+    width: auto;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: transparent;
+    border: 1px solid var(--light-border);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.logout-button:hover {
+    background-color: var(--light-red);
+    border-color: var(--red);
+}
+
+.logout-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* תפריט לנייד */
+.mobile-navigation {
+    display: none;
+}
+
+.mobile-navigation summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border: 1px solid var(--secondary-gray);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.mobile-navigation summary svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* תחתית */
+.site-footer {
+    margin-top: 32px;
+    background-color: var(--dark-gray);
+    border-top: 4px solid var(--primary-yellow);
+    color: var(--white);
+    padding: 32px 20px;
+}
+
+.footer-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    max-width: 1436px;
+    margin: 0 auto;
+}
+
+.footer-content .footer-name {
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: var(--primary-yellow);
+}
+
+.footer-content p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.footer-nav a {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s;
+}
+
+.footer-nav a:hover {
+    color: var(--primary-yellow);
+}
+
+/* באנר בראש כל עמוד */
+.page-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-top: 28px;
+    padding: 32px 40px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, var(--light-yellow), var(--primary-yellow));
+}
+
+.page-banner h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    line-height: 1.2;
+}
+
+.page-banner p {
+    margin: 2px 0;
+    font-size: 16px;
+}
+
+.page-banner-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    min-width: 96px;
+    border-radius: 50%;
+    background-color: var(--white);
+}
+
+.page-banner-icon svg {
+    width: 52px;
+    height: 52px;
+    stroke-width: 1.4;
+}
+
+.hero,
+.page-banner {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before,
+.page-banner::before {
+    content: "";
+    position: absolute;
+    top: -90px;
+    left: -60px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.hero::after,
+.page-banner::after {
+    content: "";
+    position: absolute;
+    bottom: -110px;
+    left: 30%;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.hero > *,
+.page-banner > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* כרטיסיות - אותו עיצוב בכל העמודים */
+.dashboard-grid section,
+.expenses-layout .card,
+main > section,
+main > aside {
+    min-width: 0;
+    padding: 20px;
+    background-color: var(--white);
+    border: 1px solid var(--light-border);
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+.dashboard-grid section:hover,
+.expenses-layout .card:hover,
+main > section:hover,
+main > aside:hover {
+    border-color: var(--primary-yellow);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.dashboard-grid section:hover {
+    transform: translateY(-3px);
+}
+
+.dashboard-grid section h2,
+.expenses-layout .card h2,
+main > section h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.card-heading p {
+    color: var(--secondary-gray);
+    font-size: 13px;
+    margin: 4px 0 0;
+}
+
+.card-icon,
+.section-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    background-color: var(--light-yellow);
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.card-icon svg,
+.card-icon i,
+.section-icon svg {
+    width: 21px;
+    height: 21px;
+}
+
+/* חלונית אישור מחיקה */
+#confirm-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: rgba(36, 36, 36, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.confirm-box {
+    max-width: 420px;
+    margin: 22vh auto 0;
+    padding: 28px 24px 22px;
+    text-align: center;
+    background-color: var(--white);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    animation: pop-in 0.25s ease;
+}
+
+.confirm-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 10px;
+    border-radius: 50%;
+    background-color: var(--light-red);
+    color: var(--red);
+}
+
+#confirm-text {
+    margin: 0 0 20px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.confirm-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.confirm-buttons button {
+    min-width: 110px;
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: 1px solid var(--light-border);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+#confirm-yes {
+    background-color: var(--red);
+    border-color: var(--red);
+    color: var(--white);
+}
+
+#confirm-yes:hover {
+    background-color: #a63a42;
+}
+
+#confirm-no {
+    background-color: var(--white);
+}
+
+#confirm-no:hover {
+    background-color: var(--light-yellow);
+}
+
+/* אנימציות */
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pop-in {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+.hero,
+.page-banner,
+.dashboard-grid section,
+.expenses-layout .card,
+main > section,
+main > aside {
+    animation: fade-up 0.6s ease backwards;
+}
+
+.dashboard-grid section:nth-child(2),
+.expenses-layout .card:nth-child(2),
+main > section:nth-of-type(2) { animation-delay: 0.08s; }
+
+.dashboard-grid section:nth-child(3),
+.expenses-layout .card:nth-child(3),
+main > section:nth-of-type(3) { animation-delay: 0.16s; }
+
+.dashboard-grid section:nth-child(4),
+main > section:nth-of-type(4) { animation-delay: 0.24s; }
+
+.dashboard-grid section:nth-child(5),
+main > section:nth-of-type(5) { animation-delay: 0.32s; }
+
+.dashboard-grid section:nth-child(6),
+main > section:nth-of-type(6) { animation-delay: 0.4s; }
+
+.hero-image,
+.page-banner-icon {
+    animation: float 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .main-nav {
+        gap: 4px;
+        padding: 6px 8px;
+    }
+
+    .main-nav a {
+        padding: 8px 10px;
+    }
+}
+
+/* מסכים צרים */
+@media (max-width: 768px) {
+    .main-header {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 16px;
+    }
+
+    .main-header > .main-nav {
+        display: none;
+    }
+
+    .main-header .mobile-navigation {
+        display: block;
+        width: 100%;
+    }
+
+    .main-header .mobile-navigation summary {
+        min-height: 44px;
+        font-size: 16px;
+    }
+
+    .main-header .mobile-navigation nav {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 8px;
+        border-radius: 18px;
+    }
+
+    .main-header .mobile-navigation nav a {
+        padding: 12px 14px;
+    }
+
+    .user-switch-label {
+        display: none;
+    }
+
+    .page-banner {
+        flex-direction: column-reverse;
+        text-align: center;
+        padding: 24px 20px;
+        margin-top: 16px;
+    }
+
+    .page-banner h1 {
+        font-size: 28px;
+    }
+
+    .page-banner-icon {
+        width: 72px;
+        height: 72px;
+        min-width: 72px;
+    }
+
+    .page-banner-icon svg {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 0 12px 24px;
+    }
+}
