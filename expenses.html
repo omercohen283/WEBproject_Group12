@@ -5,20 +5,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyCar - Expenses & Split</title>
+    <title>MyCar - הוצאות הרכב</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
     <header class="main-header">
-        <nav class="main-nav">
+        <a href="index.html" class="logo" aria-label="MyCar - דף הבית">
+            <div class="logo-icon">
+                <i data-lucide="car-front"></i>
+            </div>
+            <div>
+                <strong class="logo-name">MyCar</strong>
+                <span>ניהול הרכב שלי</span>
+            </div>
+        </a>
+
+        <nav class="main-nav" aria-label="ניווט ראשי">
             <a href="index.html">
                 <i data-lucide="house"></i>
                 דף הבית
             </a>
-            <a href="expenses.html" aria-current="page">
+            <a href="expenses.html" class="active" aria-current="page">
                 <i data-lucide="database"></i>
                 הוצאות הרכב
             </a>
@@ -32,14 +47,23 @@
             </a>
         </nav>
 
+        <div class="header-actions">
+            <label for="user-select" class="user-switch-label">משתמש בסימולציה</label>
+            <select id="user-select" class="user-switch" aria-label="משתמש בסימולציה"></select>
+            <button type="button" id="logout-button" class="logout-button">
+                התנתקות
+                <i data-lucide="log-out"></i>
+            </button>
+        </div>
+
         <details class="mobile-navigation">
             <summary><i data-lucide="menu"></i> תפריט ניווט</summary>
-            <nav class="main-nav">
+            <nav class="main-nav" aria-label="ניווט ראשי (נייד)">
                 <a href="index.html">
                     <i data-lucide="house"></i>
                     דף הבית
                 </a>
-                <a href="expenses.html" aria-current="page">
+                <a href="expenses.html" class="active" aria-current="page">
                     <i data-lucide="database"></i>
                     הוצאות הרכב
                 </a>
@@ -56,7 +80,15 @@
     </header>
 
     <main>
-        <h1>הוצאות הרכב</h1>
+        <header class="page-banner">
+            <div>
+                <h1>הוצאות הרכב</h1>
+                <p>הוספה וחלוקה של הוצאות בין הנהגים, ומעקב אחרי יתרות.</p>
+            </div>
+            <div class="page-banner-icon">
+                <i data-lucide="receipt"></i>
+            </div>
+        </header>
         <div class="expenses-layout">
 
 <section id="add-expense" class="card">
@@ -71,7 +103,7 @@
         + הוספת הוצאה
     </button>
 
-    <div id="expense-modal" class="modal" hidden>
+    <div id="expense-modal" class="modal">
    
        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
     <h3 id="expense-modal-title">פרטי הוצאה חדשה</h3>
@@ -79,7 +111,7 @@
         ביטול
     </button>
            
-            <form id="expense-form">
+            <form id="expense-form" novalidate>
 
                <div class="expense-form-fields">
 
@@ -94,12 +126,13 @@
         <input type="number" id="amount"
                name="amount" min="0.01"
                step="0.01" required>
+        <p id="amount-error" class="field-error" role="alert"></p>
     </div>
 
     <div class="form-field">
         <label for="category">קטגוריית ההוצאה:</label>
         <select id="category" name="category" required>
-            <option value="">בחרי קטגוריה</option>
+            <option value="">בחירת קטגוריה</option>
             <option value="fuel">דלק</option>
             <option value="insurance">ביטוח</option>
             <option value="maintenance">טיפול</option>
@@ -119,8 +152,7 @@
                 <button type="button" id="show-description" aria-controls="description-container" aria-expanded="false"> + הוספת תיאור נוסף
                 </button>
 
-
-                <div id="description-container" hidden>
+                <div id="description-container">
                     <label for="description">תיאור ההוצאה:</label>
                     <textarea id="description"
                               name="description"></textarea>
@@ -132,32 +164,28 @@
                    <div class="form-field">
     <label for="payer">מי שילם את ההוצאה?</label>
     <select id="payer" name="payer" required>
-        <option value="">בחרי משלם</option>
+        <option value="">בחירת משלם</option>
     </select>
 </div>
 
                     <div class="split-details">
                     <h4>משתתפים בהוצאה:</h4>
                          <div id="participants-list">
-                        <!-- JavaScript תוסיף כאן את הנהגים -->
                          </div>
 
                     <h4>חלוקת הסכום בין המשתתפים:</h4>
+                    <button type="button" id="equal-split-button">חלוקה שווה מחדש</button>
                         <div id="split-amounts">
-                            <!-- כאן יתווספו שדות הסכומים -->
                         </div>
 
                         <p id="split-total">סה"כ חלוקה: ₪0.00</p>
                         <p id="split-error" role="alert"></p>
-                        </div> <!-- split-details -->
-                </div>
+                        </div>                </div>
 
                 <button type="submit" id="expense-submit-button" data-action="save-expense">חשב ושמור</button>
 
             </form>
-                  </div> <!-- modal-content -->
-                  </div> <!-- expense-modal -->
-                 <p id="form-message" role="status"></p>
+                  </div>                  </div>                 <p id="form-message" role="status"></p>
         </section>
             <div class="expenses-summary-column">
 
@@ -173,7 +201,6 @@
                  <span id="monthly-total"></span>
              </div>
              <div id="category-summary">
-                 <!-- JavaScript תציג כאן סיכום לפי קטגוריות -->
              </div>
         </section>
 
@@ -187,14 +214,12 @@
             </div>
 
                  <div id="balances-list">
-                    <!-- JavaScript תציג כאן יתרה מול כל נהג -->
                 </div>
 
             <h3>יתרה כוללת</h3>
                 <p id="net-balance"></p>
 
         </section>
-
 
         
 <section id="expense-history" class="card">
@@ -232,20 +257,29 @@
 
 </section>
 
-                    </div> <!-- expenses-summary-column -->
-</div> <!-- expenses-layout -->
-
+                    </div></div>
     </main>
 
-    <footer>
-        <p>MyCar - ניהול הרכב שלך במקום אחד</p>
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div>
+                <p class="footer-name"><strong>MyCar</strong></p>
+                <p>ניהול הרכב שלך במקום אחד</p>
+            </div>
+            <nav class="footer-nav">
+                <a href="index.html">דף הבית</a>
+                <a href="expenses.html">הוצאות הרכב</a>
+                <a href="maintenance.html">תחזוקה ותזכורות</a>
+                <a href="passport.html">תיק הרכב</a>
+            </nav>
+        </div>
     </footer>
 
     <script src="mycar-data.js"></script>
+    <script src="site.js"></script>
     <script src="expenses.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
     <script>lucide.createIcons();</script>
 </body>
-
 
 </html>
