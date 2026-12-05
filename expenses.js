@@ -1,7 +1,9 @@
+
+
 let drivers = [];
 let currentDriverId = "";
 let expenses = [];
-let editingExpense = null;
+let editingId = null;
 let manualSplit = false;
 
 const form = document.getElementById("expense-form");
@@ -13,43 +15,54 @@ const descriptionContainer = document.getElementById("description-container");
 const description = document.getElementById("description");
 const expenseName = document.getElementById("expense-name");
 const amount = document.getElementById("amount");
+const amountError = document.getElementById("amount-error");
 const category = document.getElementById("category");
 const date = document.getElementById("expense-date");
 const payer = document.getElementById("payer");
 const participants = document.getElementById("participants-list");
 const shares = document.getElementById("split-amounts");
 const splitTotal = document.getElementById("split-total");
+const equalSplitButton = document.getElementById("equal-split-button");
 const error = document.getElementById("split-error");
 const message = document.getElementById("form-message");
 const submitButton = document.getElementById("expense-submit-button");
-const filter = document.getElementById("filter-category");
-const history = document.getElementById("expenses-body");
+const filterSelect = document.getElementById("filter-category");
+const historyBody = document.getElementById("expenses-body");
 const filteredTotal = document.getElementById("filtered-total");
 
+// הצגה והסתרה של החלונית הקופצת
+function showElement(element) {
+    element.style.display = "block";
+}
+
+function hideElement(element) {
+    element.style.display = "none";
+}
+
+function isShown(element) {
+    return element.style.display == "block";
+}
+
 function loadPageData() {
-    try {
-        const data = myCarData.read();
-        drivers = data.drivers;
-        currentDriverId = data.currentDriverId;
-        expenses = data.expenses;
-        return true;
-    } catch (storageError) {
-        message.textContent = "לא ניתן לקרוא את נתוני MyCar מהדפדפן.";
-        return false;
-    }
+    const data = myCarData.read();
+    drivers = data.drivers;
+    currentDriverId = data.currentDriverId;
+    expenses = data.expenses;
 }
 
-function money(cents) {
-    return "₪" + (cents / 100).toFixed(2);
-}
-
-function readCents(value) {
-    if (value.trim() === "") {
+// הופכת סכום שהוקלד לאגורות, כדי לא לעבוד עם שברים
+function readCents(text) {
+    if (text.trim() == "") {
         return null;
     }
-    const number = Number(value);
+
+    const number = Number(text);
+    if (isNaN(number) || number < 0 || number > 1000000) {
+        return null;
+    }
+
     const cents = Math.round(number * 100);
-    if (!Number.isSafeInteger(cents) || cents < 0 || Math.abs(number * 100 - cents) > 0.000001) {
+    if (Math.abs(number * 100 - cents) > 0.000001) {
         return null;
     }
     return cents;
@@ -62,89 +75,109 @@ function addText(parent, tag, value) {
     return element;
 }
 
-function driverName(id) {
-    for (const driver of drivers) {
-        if (driver.id === id) {
-            return driver.name;
-        }
-    }
-    return "";
-}
-
-function categoryName(value) {
-    for (const option of category.options) {
-        if (option.value === value) {
-            return option.textContent;
-        }
-    }
-    return "";
-}
-
+// חלוקת ההוצאה בין המשתתפים
 function updateSplitTotal() {
     let total = 0;
     for (const input of shares.querySelectorAll("input")) {
         total += readCents(input.value) || 0;
     }
-    splitTotal.textContent = 'סה"כ חלוקה: ' + money(total);
+
+    const cents = readCents(amount.value) || 0;
+    let text = 'סה"כ חלוקה: ' + myCarData.formatMoney(total);
+
+    if (cents > 0 && total < cents) {
+        text += " | נותר לחלק: " + myCarData.formatMoney(cents - total);
+    } else if (cents > 0 && total > cents) {
+        text += " | חריגה של: " + myCarData.formatMoney(total - cents);
+    }
+    splitTotal.textContent = text;
 }
 
 function refreshShares(expense) {
     const previous = {};
     for (const input of shares.querySelectorAll("input")) {
-        previous[input.dataset.driver] = input.value;
+        previous[input.getAttribute("data-driver")] = input.value;
     }
+
     const selected = participants.querySelectorAll("input:checked");
     const cents = readCents(amount.value) || 0;
     shares.textContent = "";
+
     for (let index = 0; index < selected.length; index++) {
         const driverId = selected[index].value;
+
         const field = document.createElement("div");
         field.className = "form-field";
-        const label = addText(field, "label", driverName(driverId));
+
+        const label = addText(field, "label", myCarData.getDriverName(driverId));
         const input = document.createElement("input");
         input.id = "expense-share-" + index;
         label.htmlFor = input.id;
         input.type = "number";
         input.min = "0";
         input.step = "0.01";
-        input.dataset.driver = driverId;
+        input.setAttribute("data-driver", driverId);
+
         const equal = Math.floor(cents / selected.length) + (index < cents % selected.length ? 1 : 0);
+
         if (expense) {
             input.value = (expense.shares[driverId] / 100).toFixed(2);
-        } else if (manualSplit && previous[driverId] !== undefined) {
+        } else if (manualSplit && previous[driverId] != undefined) {
             input.value = previous[driverId];
         } else {
             input.value = ((manualSplit ? 0 : equal) / 100).toFixed(2);
         }
+
         input.addEventListener("input", function () {
             manualSplit = true;
             error.textContent = "";
             updateSplitTotal();
         });
+
         field.appendChild(input);
         shares.appendChild(field);
     }
+
     updateSplitTotal();
 }
 
+function updateDescriptionButton() {
+    if (isShown(descriptionContainer)) {
+        descriptionButton.textContent = "הסתרת שדה התיאור";
+        descriptionButton.setAttribute("aria-expanded", "true");
+    } else {
+        descriptionButton.textContent = "+ הוספת תיאור נוסף";
+        descriptionButton.setAttribute("aria-expanded", "false");
+    }
+}
+
+// פתיחה וסגירה של טופס ההוצאה
 function openForm(expense) {
-    editingExpense = expense;
+    if (expense) {
+        editingId = expense.id;
+    } else {
+        editingId = null;
+    }
     manualSplit = Boolean(expense);
+
     form.reset();
     participants.textContent = "";
     shares.textContent = "";
     error.textContent = "";
+    amountError.textContent = "";
     message.textContent = "";
     payer.options.length = 1;
+    date.value = myCarData.getTodayText();
 
     for (const driver of drivers) {
         const option = addText(payer, "option", driver.name);
         option.value = driver.id;
+
         const label = document.createElement("label");
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.value = driver.id;
-        checkbox.checked = !expense || expense.shares[driver.id] !== undefined;
+        checkbox.checked = !expense || expense.shares[driver.id] != undefined;
         checkbox.addEventListener("change", function () {
             error.textContent = "";
             refreshShares();
@@ -160,94 +193,133 @@ function openForm(expense) {
         category.value = expense.category;
         date.value = expense.date;
         description.value = expense.description;
+        payer.value = expense.payer;
+    } else {
+        payer.value = currentDriverId;
     }
-    payer.value = expense ? expense.payer : currentDriverId;
-    if (payer.selectedIndex === -1) {
+    if (payer.selectedIndex == -1) {
         payer.selectedIndex = 0;
     }
-    descriptionContainer.hidden = !description.value;
-    descriptionButton.textContent = descriptionContainer.hidden ? "+ הוספת תיאור נוסף" : "הסתרת שדה התיאור";
-    descriptionButton.setAttribute("aria-expanded", String(!descriptionContainer.hidden));
-    submitButton.textContent = expense ? "שמירת שינויים" : "חשב ושמור";
-    if (drivers.length === 0) {
-        error.textContent = "רשימת הנהגים עדיין ריקה. אפשר לשמור הוצאה לאחר הגדרת נהגים ומשתמשת נוכחית.";
-    } else if (!driverName(currentDriverId)) {
-        error.textContent = "יש להגדיר משתמשת נוכחית מתוך רשימת הנהגים לפני שמירת הוצאה.";
+
+    if (description.value != "") {
+        showElement(descriptionContainer);
+    } else {
+        hideElement(descriptionContainer);
     }
+    updateDescriptionButton();
+
+    if (expense) {
+        submitButton.textContent = "שמירת שינויים";
+    } else {
+        submitButton.textContent = "חשב ושמור";
+    }
+
+    if (drivers.length == 0) {
+        error.textContent = "רשימת הנהגים ריקה. יש להוסיף נהגים בדף הבית.";
+    } else if (myCarData.getDriverName(currentDriverId) == "") {
+        error.textContent = "יש להגדיר משתמש נוכחי מתוך רשימת הנהגים לפני שמירת הוצאה.";
+    }
+
     refreshShares(expense);
-    panel.hidden = false;
+    showElement(panel);
     document.body.classList.add("expense-modal-open");
     openButton.setAttribute("aria-expanded", "true");
     expenseName.focus();
 }
 
 function closeForm() {
-    panel.hidden = true;
+    hideElement(panel);
     document.body.classList.remove("expense-modal-open");
     openButton.setAttribute("aria-expanded", "false");
     openButton.focus();
 }
 
+// שמירת ההוצאה אחרי בדיקות
 function saveExpense(event) {
     event.preventDefault();
+    error.textContent = "";
+    amountError.textContent = "";
+
     const cents = readCents(amount.value);
     const name = expenseName.value.trim();
 
-    if (!drivers.length) {
+    if (drivers.length == 0) {
         error.textContent = "יש להוסיף נהגים לפני שמירת הוצאה.";
         return;
     }
-    if (!driverName(currentDriverId)) {
-        error.textContent = "יש להגדיר משתמשת נוכחית מתוך רשימת הנהגים לפני שמירת הוצאה.";
+    if (myCarData.getDriverName(currentDriverId) == "") {
+        error.textContent = "יש להגדיר משתמש נוכחי מתוך רשימת הנהגים לפני שמירת הוצאה.";
         return;
     }
-    if (!name || !category.value || !date.value) {
+    if (name == "" || category.value == "" || date.value == "") {
         error.textContent = "יש למלא שם הוצאה, קטגוריה ותאריך.";
         return;
     }
-    if (cents === null || cents === 0) {
-        error.textContent = "יש להזין סכום חיובי עם עד שתי ספרות אחרי הנקודה.";
+    if (cents == null || cents == 0) {
+        amountError.textContent = "יש להזין סכום חיובי (עד מיליון) עם עד שתי ספרות אחרי הנקודה.";
         amount.focus();
         return;
     }
-    if (!driverName(payer.value)) {
+    if (myCarData.getDriverName(payer.value) == "") {
         error.textContent = "יש לבחור נהג ששילם.";
         payer.focus();
         return;
     }
+
     const inputs = shares.querySelectorAll("input");
-    if (!inputs.length) {
+    if (inputs.length == 0) {
         error.textContent = "יש לבחור לפחות משתתף אחד.";
         return;
     }
+
     const amounts = {};
     let total = 0;
     for (const input of inputs) {
         const share = readCents(input.value);
-        if (share === null) {
+        if (share == null) {
             error.textContent = "יש להזין לכל משתתף סכום תקין שאינו שלילי.";
             input.focus();
             return;
         }
-        amounts[input.dataset.driver] = share;
+        amounts[input.getAttribute("data-driver")] = share;
         total += share;
     }
-    if (total !== cents) {
-        error.textContent = "סכום החלוקה צריך להיות " + money(cents) + ". הפרש: " + money(Math.abs(cents - total)) + ".";
+
+    if (total != cents) {
+        error.textContent = "סכום החלוקה צריך להיות " + myCarData.formatMoney(cents) +
+            ". הפרש: " + myCarData.formatMoney(Math.abs(cents - total)) + ".";
         return;
     }
+
+    if (inputs.length == 1 && inputs[0].getAttribute("data-driver") != payer.value) {
+        error.textContent = "בהוצאה אישית (משתתף אחד) המשתתף הוא גם המשלם.";
+        return;
+    }
+
     const expense = {
-        name: name, cents: cents, category: category.value, date: date.value,
-        description: description.value.trim(), payer: payer.value, shares: amounts,
+        name: name,
+        cents: cents,
+        category: category.value,
+        date: date.value,
+        description: description.value.trim(),
+        payer: payer.value,
+        shares: amounts,
         createdBy: currentDriverId
     };
-    try {
-        expenses = myCarData.saveExpense(expense, editingExpense ? editingExpense.id : null);
-    } catch (storageError) {
-        error.textContent = "לא ניתן לשמור את ההוצאה. בדקי שהאחסון בדפדפן זמין ונסי שוב.";
+
+    const result = myCarData.saveExpense(expense, editingId);
+    if (!result.ok) {
+        error.textContent = result.error;
         return;
     }
-    message.textContent = editingExpense ? "השינויים נשמרו." : "ההוצאה נשמרה.";
+
+    expenses = result.expenses;
+    if (editingId == null) {
+        message.textContent = "ההוצאה נשמרה.";
+        playCashSound();
+    } else {
+        message.textContent = "השינויים נשמרו.";
+    }
     closeForm();
     renderExpenses();
 }
@@ -255,83 +327,98 @@ function saveExpense(event) {
 function addCell(row, label, value) {
     const cell = document.createElement("td");
     addText(cell, "span", label).className = "expense-cell-label";
-    if (value !== undefined) {
+    if (value != undefined) {
         addText(cell, "span", value);
     }
     row.appendChild(cell);
     return cell;
 }
 
+// צליל בעת שמירה
+function playCashSound() {
+    const sound = new Audio("sounds/cha-ching.wav");
+    sound.volume = 0.6;
+    sound.play().catch(function () {});
+}
+
+// טבלת ההיסטוריה ומחיקה
+function addDeleteButton(parent, expense) {
+    const remove = addText(parent, "button", "מחיקה");
+    remove.type = "button";
+
+    remove.addEventListener("click", function () {
+        askToDelete("ההוצאה", expense.name, function () {
+            const result = myCarData.deleteExpense(expense.id);
+            if (!result.ok) {
+                message.textContent = result.error;
+                return;
+            }
+
+            expenses = result.expenses;
+            renderExpenses();
+            message.textContent = "ההוצאה נמחקה.";
+            filterSelect.focus();
+        });
+    });
+}
+
 function renderHistory() {
-    history.textContent = "";
+    historyBody.textContent = "";
     let total = 0;
+
     for (const expense of expenses) {
-        if (filter.value !== "all" && expense.category !== filter.value) {
+        if (filterSelect.value != "all" && expense.category != filterSelect.value) {
             continue;
         }
+
         const row = document.createElement("tr");
         const nameCell = addCell(row, "שם ההוצאה", expense.name);
+
         const details = document.createElement("details");
         addText(details, "summary", "פרטי חלוקה");
-        addText(details, "p", "שילם/ה: " + driverName(expense.payer));
-        if (expense.description) {
+        addText(details, "p", "שילם/ה: " + myCarData.getDriverName(expense.payer));
+        if (expense.description != "") {
             addText(details, "p", expense.description);
         }
         for (const id in expense.shares) {
-            addText(details, "p", driverName(id) + ": " + money(expense.shares[id]));
+            addText(details, "p", myCarData.getDriverName(id) + ": " + myCarData.formatMoney(expense.shares[id]));
         }
         nameCell.appendChild(details);
-        addCell(row, "קטגוריה", categoryName(expense.category));
-        addCell(row, "סכום", money(expense.cents));
-        addCell(row, "תאריך", expense.date.split("-").reverse().join("/"));
+
+        addCell(row, "קטגוריה", myCarData.getCategoryName(expense.category));
+        addCell(row, "סכום", myCarData.formatMoney(expense.cents));
+        addCell(row, "תאריך", myCarData.formatDate(expense.date));
+
         const actions = addCell(row, "פעולות");
-        if (expense.createdBy === currentDriverId) {
+        if (expense.createdBy == currentDriverId) {
             const edit = addText(actions, "button", "עריכה");
             edit.type = "button";
             edit.addEventListener("click", function () {
                 openForm(expense);
             });
-            const remove = addText(actions, "button", "מחיקה");
-            remove.type = "button";
-            remove.addEventListener("click", function () {
-                if (window.confirm("למחוק את ההוצאה?")) {
-                    try {
-                        expenses = myCarData.deleteExpense(expense.id);
-                    } catch (storageError) {
-                        message.textContent = "לא ניתן למחוק את ההוצאה כרגע.";
-                        return;
-                    }
-                    if (editingExpense === expense && !panel.hidden) {
-                        closeForm();
-                    }
-                    renderExpenses();
-                    message.textContent = "ההוצאה נמחקה.";
-                    filter.focus();
-                }
-            });
+            addDeleteButton(actions, expense);
         }
-        history.appendChild(row);
+
+        historyBody.appendChild(row);
         total += expense.cents;
     }
-    filteredTotal.textContent = expenses.length ? 'סה"כ בתצוגה: ' + money(total) : "";
+
+    if (expenses.length > 0) {
+        filteredTotal.textContent = 'סה"כ בתצוגה: ' + myCarData.formatMoney(total);
+    } else {
+        filteredTotal.textContent = "";
+    }
 }
 
+// סיכום חודשי ויתרות
 function renderMonthlySummary() {
-    const now = new Date();
-    const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
-    const totalsByCategory = {};
-    let total = 0;
-    for (const expense of expenses) {
-        if (expense.date.slice(0, 7) === month) {
-            total += expense.cents;
-            totalsByCategory[expense.category] = (totalsByCategory[expense.category] || 0) + expense.cents;
-        }
-    }
-    document.getElementById("monthly-total").textContent = total ? money(total) : "";
-    const summary = document.getElementById("category-summary");
-    summary.textContent = "";
-    for (const key in totalsByCategory) {
-        addText(summary, "p", categoryName(key) + ": " + money(totalsByCategory[key]));
+    const summary = myCarData.getMonthlySummary();
+    document.getElementById("monthly-total").textContent = myCarData.formatMoney(summary.totalCents);
+
+    const list = document.getElementById("category-summary");
+    list.textContent = "";
+    for (const item of summary.categories) {
+        addText(list, "p", item.label + ": " + myCarData.formatMoney(item.cents));
     }
 }
 
@@ -340,28 +427,28 @@ function renderBalances() {
     const balance = document.getElementById("net-balance");
     list.textContent = "";
     balance.textContent = "";
-    if (!driverName(currentDriverId) || !expenses.length) {
+
+    if (myCarData.getDriverName(currentDriverId) == "" || expenses.length == 0) {
         return;
     }
-    let net = 0;
-    for (const driver of drivers) {
-        if (driver.id === currentDriverId) {
-            continue;
+
+    const balances = myCarData.getBalances(currentDriverId);
+    for (const row of balances.rows) {
+        if (row.cents > 0) {
+            const line = addText(list, "p", row.name + " חייב לי: " + myCarData.formatMoney(row.cents));
+            line.className = "positive";
+        } else if (row.cents < 0) {
+            const line = addText(list, "p", "חייב ל-" + row.name + ": " + myCarData.formatMoney(-row.cents));
+            line.className = "negative";
         }
-        let total = 0;
-        for (const expense of expenses) {
-            if (expense.payer === currentDriverId) {
-                total += expense.shares[driver.id] || 0;
-            }
-            if (expense.payer === driver.id) {
-                total -= expense.shares[currentDriverId] || 0;
-            }
-        }
-        net += total;
-        const text = total > 0 ? "מגיע לי " : total < 0 ? "עליי לשלם " : "";
-        addText(list, "p", driver.name + ": " + text + money(Math.abs(total)));
     }
-    balance.textContent = net < 0 ? "−" + money(-net) : money(net);
+
+    balance.textContent = myCarData.formatBalance(balances.netCents);
+    if (balances.netCents < 0) {
+        balance.className = "negative";
+    } else {
+        balance.className = "positive";
+    }
 }
 
 function renderExpenses() {
@@ -370,48 +457,54 @@ function renderExpenses() {
     renderBalances();
 }
 
-openButton.addEventListener("click", function () {
-    if (loadPageData()) {
-        renderExpenses();
-        openForm(null);
-    }
-});
+function openNewExpense() {
+    loadPageData();
+    renderExpenses();
+    openForm(null);
+}
+
+// חיבור האירועים
+openButton.addEventListener("click", openNewExpense);
+
 closeButton.addEventListener("click", closeForm);
-panel.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") {
-        event.preventDefault();
+
+document.addEventListener("keydown", function (event) {
+    if (event.key == "Escape" && isShown(panel)) {
         closeForm();
     }
-
-    if (event.key === "Tab") {
-        const controls = Array.from(panel.querySelectorAll("button, input, select, textarea"))
-            .filter(function (control) {
-                return !control.disabled && control.offsetParent !== null;
-            });
-        const first = controls[0];
-        const last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first.focus();
-        }
-    }
 });
+
 descriptionButton.addEventListener("click", function () {
-    descriptionContainer.hidden = !descriptionContainer.hidden;
-    descriptionButton.textContent = descriptionContainer.hidden ? "+ הוספת תיאור נוסף" : "הסתרת שדה התיאור";
-    descriptionButton.setAttribute("aria-expanded", String(!descriptionContainer.hidden));
-    if (!descriptionContainer.hidden) {
+    if (isShown(descriptionContainer)) {
+        hideElement(descriptionContainer);
+    } else {
+        showElement(descriptionContainer);
         description.focus();
     }
+    updateDescriptionButton();
 });
+
 amount.addEventListener("input", function () {
+    error.textContent = "";
+    amountError.textContent = "";
+    refreshShares();
+});
+
+equalSplitButton.addEventListener("click", function () {
+    for (const checkbox of participants.querySelectorAll("input")) {
+        checkbox.checked = true;
+    }
+    manualSplit = false;
     error.textContent = "";
     refreshShares();
 });
+
 form.addEventListener("submit", saveExpense);
-filter.addEventListener("change", renderHistory);
+filterSelect.addEventListener("change", renderHistory);
+
 loadPageData();
 renderExpenses();
+
+if (window.location.hash == "#new") {
+    openNewExpense();
+}
