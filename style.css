@@ -21,60 +21,44 @@ textarea {
 
 /* ניווט / Navigation */
 body > header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 16px;
     padding: 10px 24px;
     background-color: #F8F7F2;
     border-bottom: 1px solid #E8E5DC;
-}
-
-body > header .logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-body > header .logo-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background-color: #F5C542;
-    border-radius: 12px;
-}
-
-body > header .logo h2 {
-    margin: 0;
-    font-size: 24px;
-}
-
-body > header .logo span {
-    font-size: 12px;
-    color: #8A9189;
+    line-height: 1.5;
 }
 
 body > header nav {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 20px;
     padding: 8px 20px;
-    border-radius: 30px;
     background-color: #FFFFFF;
     border: 1px solid #E8E5DC;
+    border-radius: 30px;
 }
 
 body > header nav a {
     display: flex;
     align-items: center;
     gap: 7px;
-    font-size: 14px;
     color: #242424;
+    font-size: 14px;
+    font-weight: 400;
     text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+body > header nav a:hover {
+    background-color: #F8F7F2;
 }
 
 body > header nav svg {
@@ -82,7 +66,7 @@ body > header nav svg {
     height: 16px;
 }
 
-body > header .mobile-navigation {
+body > header > .mobile-navigation {
     display: none;
 }
 
@@ -91,15 +75,26 @@ body > header .mobile-navigation summary {
     align-items: center;
     justify-content: center;
     gap: 7px;
-    padding: 8px 12px;
+    box-sizing: border-box;
+    padding: 8px 16px;
+    color: #242424;
+    background-color: #FFFFFF;
     border: 1px solid #8A9189;
-    border-radius: 8px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    list-style: none;
     cursor: pointer;
+}
+
+body > header .mobile-navigation summary::-webkit-details-marker {
+    display: none;
 }
 
 body > header .mobile-navigation summary svg {
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
 }
 
 body > header nav a[aria-current="page"] {
@@ -107,6 +102,7 @@ body > header nav a[aria-current="page"] {
     padding: 8px 14px;
     border-radius: 20px;
     color: #242424;
+    font-weight: 700;
 }
 
 /* פריסה וכרטיסיות / Layout and cards */
@@ -173,6 +169,46 @@ main > h1 {
 }
 
 /* טופס וכפתורים / Form and buttons */
+body.expense-modal-open {
+    overflow: hidden;
+}
+
+#expense-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(36, 36, 36, 0.55);
+}
+
+#expense-modal[hidden] {
+    display: none;
+}
+
+#expense-modal .modal-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 720px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 24px;
+    border: 1px solid #E8E5DC;
+    border-radius: 18px;
+    background-color: #FFFFFF;
+}
+
+#expense-modal-title {
+    margin: 0;
+    font-size: 20px;
+}
+
+
 #open-expense-modal {
     background-color: #F5C542;
     color: #242424;
@@ -296,10 +332,22 @@ main > h1 {
 }
 
 /* סיכומים ויתרות / Totals and balances */
+.monthly-total {
+    background-color: #FFF2D5;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+}
+
+.monthly-total p {
+    font-size: 13px;
+    margin: 0 0 4px;
+}
+
 #monthly-total {
+    display: block;
     font-size: 28px;
-    font-weight: 400;
-    margin: 16px 0;
+    font-weight: 700;
 }
 
 #category-summary {
@@ -347,6 +395,18 @@ label[for="filter-category"] {
     overflow-x: auto;
 }
 
+#filtered-total {
+    margin: 0 0 16px;
+    padding: 10px 12px;
+    border: 1px solid #E8E5DC;
+    border-radius: 8px;
+    background-color: #F8F7F2;
+}
+
+#filtered-total:empty {
+    display: none;
+}
+
 #expenses-table {
     width: 100%;
     border-collapse: collapse;
@@ -375,6 +435,26 @@ label[for="filter-category"] {
     color: #242424;
 }
 
+.expense-cell-label {
+    display: none;
+}
+
+#expenses-body button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid #E8E5DC;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #242424;
+    cursor: pointer;
+    margin-inline-end: 6px;
+}
+
+#participants-list input {
+    width: auto;
+    min-height: 0;
+}
+
 /* תחתית העמוד / Footer */
 body > footer {
     padding: 10px 20px;
@@ -388,29 +468,46 @@ body > footer p {
 }
 
 /* התאמה לנייד / Mobile */
-@media (max-width: 900px) {
-    body > header nav {
-        gap: 10px;
-        padding: 8px 12px;
+@media (max-width: 700px) {
+    body > header {
+        padding: 12px 16px;
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
     }
-}
 
-@media (max-width: 768px) {
-
-    body > header > nav {
+    body > header > .main-nav {
         display: none;
     }
 
-    body > header .mobile-navigation {
+    body > header > .mobile-navigation {
         display: block;
+    }
+
+    body > header .mobile-navigation summary {
         width: 100%;
+        min-height: 44px;
+        font-size: 16px;
     }
 
     body > header .mobile-navigation nav {
         flex-direction: column;
         align-items: stretch;
+        gap: 6px;
         margin-top: 8px;
     }
+
+    body > header nav a {
+        text-align: center;
+        padding: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    #expense-modal .modal-content {
+        padding: 16px;
+    }
+
 
     main > h1 {
         padding-right: 16px;
@@ -438,17 +535,38 @@ body > footer p {
         width: 100%;
     }
 
-    #expenses-table {
-        min-width: 550px;
+    #expenses-table thead {
+        display: none;
+    }
+
+    #expenses-table,
+    #expenses-table tbody {
+        display: block;
+    }
+
+    #expenses-table tr {
+        display: block;
+        border: 1px solid #E8E5DC;
+        border-radius: 12px;
+        padding: 8px;
+        margin-bottom: 12px;
+    }
+
+    #expenses-table td {
+        display: block;
+        padding: 6px;
+        border: none;
+        overflow-wrap: break-word;
+    }
+
+    .expense-cell-label {
+        display: block;
+        font-weight: 700;
     }
 
 }
 
 @media (max-width: 600px) {
-    body > header {
-        gap: 12px;
-    }
-
     main > h1 {
         font-size: 26px;
     }

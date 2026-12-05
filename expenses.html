@@ -13,16 +13,6 @@
 <body>
 
     <header class="main-header">
-        <div class="logo">
-            <div class="logo-icon">
-                <i data-lucide="car-front"></i>
-            </div>
-            <div>
-                <h2>MyCar</h2>
-                <span>ניהול הרכב שלי</span>
-            </div>
-        </div>
-
         <nav class="main-nav">
             <a href="index.html">
                 <i data-lucide="house"></i>
@@ -77,14 +67,14 @@
         </div>
     </div>
 
-    <button type="button" id="open-expense-modal">
+    <button type="button" id="open-expense-modal" aria-controls="expense-modal" aria-expanded="false">
         + הוספת הוצאה
     </button>
 
     <div id="expense-modal" class="modal" hidden>
    
-       <div class="modal-content">
-    <h3>פרטי הוצאה חדשה</h3>
+       <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+    <h3 id="expense-modal-title">פרטי הוצאה חדשה</h3>
     <button type="button" id="close-expense-modal">
         ביטול
     </button>
@@ -126,7 +116,7 @@
 
 </div>
 
-                <button type="button" id="show-description"> + הוספת תיאור נוסף                
+                <button type="button" id="show-description" aria-controls="description-container" aria-expanded="false"> + הוספת תיאור נוסף
                 </button>
 
 
@@ -158,7 +148,7 @@
                         </div>
 
                         <p id="split-total">סה"כ חלוקה: ₪0.00</p>
-                        <p id="split-error"></p>
+                        <p id="split-error" role="alert"></p>
                         </div> <!-- split-details -->
                 </div>
 
@@ -173,12 +163,15 @@
 
       <section id="monthly-summary" class="card">
              <div class="card-heading">
-                 <h2>סיכום הוצאות חודשי</h2>
+                 <h2>סיכום הוצאות החודש</h2>
                  <div class="card-icon" aria-hidden="true">
                      <i data-lucide="wallet"></i>
                  </div>
              </div>
-             <p id="monthly-total">₪0.00</p>
+             <div class="monthly-total">
+                 <p>סה"כ החודש</p>
+                 <span id="monthly-total"></span>
+             </div>
              <div id="category-summary">
                  <!-- JavaScript תציג כאן סיכום לפי קטגוריות -->
              </div>
@@ -198,7 +191,7 @@
                 </div>
 
             <h3>יתרה כוללת</h3>
-                <p id="net-balance">₪0.00</p>
+                <p id="net-balance"></p>
 
         </section>
 
@@ -222,15 +215,19 @@
         <option value="other">אחר</option>
     </select>
 
-    <table id="expenses-table">
+    <p id="filtered-total" role="status"></p>
 
-        <tr>
-            <th>שם ההוצאה</th>
-            <th>קטגוריה</th>
-            <th>סכום</th>
-            <th>תאריך</th>
-            <th>פעולות</th>
-        </tr>
+    <table id="expenses-table">
+        <thead>
+            <tr>
+                <th>שם ההוצאה</th>
+                <th>קטגוריה</th>
+                <th>סכום</th>
+                <th>תאריך</th>
+                <th>פעולות</th>
+            </tr>
+        </thead>
+        <tbody id="expenses-body"></tbody>
     </table>
 
 </section>
@@ -244,6 +241,8 @@
         <p>MyCar - ניהול הרכב שלך במקום אחד</p>
     </footer>
 
+    <script src="mycar-data.js"></script>
+    <script src="expenses.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>lucide.createIcons();</script>
 </body>
