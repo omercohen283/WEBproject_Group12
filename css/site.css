@@ -264,6 +264,8 @@ main {
     padding: 32px 40px;
     border-radius: 28px;
     background: linear-gradient(135deg, var(--light-yellow), var(--primary-yellow));
+    position: relative;
+    overflow: hidden;
 }
 
 .page-banner h1 {
@@ -294,8 +296,7 @@ main {
     stroke-width: 1.4;
 }
 
-.hero,
-.page-banner {
+.hero {
     position: relative;
     overflow: hidden;
 }

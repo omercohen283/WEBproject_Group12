@@ -38,6 +38,7 @@ main > section h3 {
 
 /* טפסים */
 form {
+    position: relative;
     background-color: var(--cream-background);
     border: 1px solid var(--secondary-gray);
     border-radius: 12px;
@@ -570,10 +571,6 @@ button[data-action^="delete"]:hover {
 button[data-action^="delete"] svg {
     width: 16px;
     height: 16px;
-}
-
-form {
-    position: relative;
 }
 
 .close-form-button {
