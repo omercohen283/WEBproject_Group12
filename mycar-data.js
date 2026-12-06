@@ -517,7 +517,7 @@ const myCarData = {
                 }
             }
             const share = expense.shares[driverId];
-            if (!driverExists || typeof share != "number" || share % 1 != 0 || share < 0) {
+            if (!driverExists || typeof share != "number" || share % 1 != 0 || share <= 0) {
                 return "החלוקה כוללת משתתף או סכום לא תקינים.";
             }
             total += share;

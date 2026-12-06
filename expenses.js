@@ -281,6 +281,12 @@ function saveExpense(event) {
             input.focus();
             return;
         }
+        if (share == 0) {
+            // משתתף בלי חלק בהוצאה לא צריך להופיע בה - מסירים אותו מהרשימה
+            error.textContent = "יש להסיר מהמשתתפים נהג שחלקו 0 ₪ (בטלו את הסימון שלו ברשימת המשתתפים).";
+            input.focus();
+            return;
+        }
         amounts[input.getAttribute("data-driver")] = share;
         total += share;
     }
