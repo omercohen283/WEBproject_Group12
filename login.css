@@ -1,0 +1,75 @@
+/* עיצוב דף ההתחברות - משתמש במשתני הצבע של site.css */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--cream-background);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 36px 32px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--card-shadow-hover);
+    text-align: center;
+}
+
+.login-card .logo-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: var(--primary-yellow);
+    color: var(--dark-gray);
+}
+
+.login-card h1 {
+    margin: 0;
+    font-size: 30px;
+}
+
+.login-card p {
+    margin: 0 0 12px;
+    color: var(--secondary-gray);
+}
+
+.login-card label {
+    text-align: right;
+    font-weight: 500;
+}
+
+.login-card input {
+    padding: 12px 14px;
+    border: 1px solid var(--light-border);
+    border-radius: 12px;
+    background: var(--cream-background);
+    color: var(--dark-gray);
+    font-size: 16px; /* 16px מונע זום אוטומטי במסכי מגע */
+}
+
+.login-card button {
+    margin-top: 14px;
+    padding: 14px;
+    border: none;
+    border-radius: 30px;
+    background: var(--primary-yellow);
+    color: var(--dark-gray);
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.login-card button:hover,
+.login-card button:focus-visible {
+    box-shadow: var(--card-shadow-hover);
+}
