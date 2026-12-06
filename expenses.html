@@ -91,173 +91,169 @@
         </header>
         <div class="expenses-layout">
 
-<section id="add-expense" class="card">
-    <div class="card-heading">
-        <h2>הוספת הוצאה חדשה</h2>
-        <div class="card-icon" aria-hidden="true">
-            <i data-lucide="plus"></i>
-        </div>
-    </div>
+            <section id="add-expense" class="card">
+                <div class="card-heading">
+                    <h2>הוספת הוצאה חדשה</h2>
+                    <div class="card-icon" aria-hidden="true">
+                        <i data-lucide="plus"></i>
+                    </div>
+                </div>
 
-    <button type="button" id="open-expense-modal" aria-controls="expense-modal" aria-expanded="false">
-        + הוספת הוצאה
-    </button>
-
-    <div id="expense-modal" class="modal">
-   
-       <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
-    <h3 id="expense-modal-title">פרטי הוצאה חדשה</h3>
-    <button type="button" id="close-expense-modal">
-        ביטול
-    </button>
-           
-            <form id="expense-form" novalidate>
-
-               <div class="expense-form-fields">
-
-    <div class="form-field">
-        <label for="expense-name">שם ההוצאה:</label>
-        <input type="text" id="expense-name"
-               name="expenseName" required>
-    </div>
-
-    <div class="form-field">
-        <label for="amount">סכום ההוצאה:</label>
-        <input type="number" id="amount"
-               name="amount" min="0.01"
-               step="0.01" required>
-        <p id="amount-error" class="field-error" role="alert"></p>
-    </div>
-
-    <div class="form-field">
-        <label for="category">קטגוריית ההוצאה:</label>
-        <select id="category" name="category" required>
-            <option value="">בחירת קטגוריה</option>
-            <option value="fuel">דלק</option>
-            <option value="insurance">ביטוח</option>
-            <option value="maintenance">טיפול</option>
-            <option value="repair">תיקון</option>
-            <option value="other">אחר</option>
-        </select>
-    </div>
-
-    <div class="form-field">
-        <label for="expense-date">תאריך ההוצאה:</label>
-        <input type="date" id="expense-date"
-               name="expenseDate" required>
-    </div>
-
-</div>
-
-                <button type="button" id="show-description" aria-controls="description-container" aria-expanded="false"> + הוספת תיאור נוסף
+                <button type="button" id="open-expense-modal" aria-controls="expense-modal" aria-expanded="false">
+                    + הוספת הוצאה
                 </button>
 
-                <div id="description-container">
-                    <label for="description">תיאור ההוצאה:</label>
-                    <textarea id="description"
-                              name="description"></textarea>
+                <div id="expense-modal" class="modal">
+                    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+                        <h3 id="expense-modal-title">פרטי הוצאה חדשה</h3>
+                        <button type="button" id="close-expense-modal">
+                            ביטול
+                        </button>
+
+                        <form id="expense-form" novalidate>
+                            <div class="expense-form-fields">
+                                <div class="form-field">
+                                    <label for="expense-name">שם ההוצאה:</label>
+                                    <input type="text" id="expense-name"
+                                           name="expenseName" required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="amount">סכום ההוצאה:</label>
+                                    <input type="number" id="amount"
+                                           name="amount" min="0.01"
+                                           step="0.01" required>
+                                    <p id="amount-error" class="field-error" role="alert"></p>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="category">קטגוריית ההוצאה:</label>
+                                    <select id="category" name="category" required>
+                                        <option value="">בחירת קטגוריה</option>
+                                        <option value="fuel">דלק</option>
+                                        <option value="insurance">ביטוח</option>
+                                        <option value="maintenance">טיפול</option>
+                                        <option value="repair">תיקון</option>
+                                        <option value="other">אחר</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="expense-date">תאריך ההוצאה:</label>
+                                    <input type="date" id="expense-date"
+                                           name="expenseDate" required>
+                                </div>
+                            </div>
+
+                            <button type="button" id="show-description" aria-controls="description-container" aria-expanded="false">
+                                + הוספת תיאור נוסף
+                            </button>
+
+                            <div id="description-container">
+                                <label for="description">תיאור ההוצאה:</label>
+                                <textarea id="description"
+                                          name="description"></textarea>
+                            </div>
+
+                            <div id="split-section">
+                                <h3>Split - חלוקת ההוצאה</h3>
+
+                                <div class="form-field">
+                                    <label for="payer">מי שילם את ההוצאה?</label>
+                                    <select id="payer" name="payer" required>
+                                        <option value="">בחירת משלם</option>
+                                    </select>
+                                </div>
+
+                                <div class="split-details">
+                                    <h4>משתתפים בהוצאה:</h4>
+                                    <div id="participants-list">
+                                    </div>
+
+                                    <h4>חלוקת הסכום בין המשתתפים:</h4>
+                                    <button type="button" id="equal-split-button">חלוקה שווה מחדש</button>
+                                    <div id="split-amounts">
+                                    </div>
+
+                                    <p id="split-total">סה"כ חלוקה: ₪0.00</p>
+                                    <p id="split-error" role="alert"></p>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="expense-submit-button" data-action="save-expense">חשב ושמור</button>
+                        </form>
+                    </div>
                 </div>
 
-                <div id="split-section">
-                     <h3>Split - חלוקת ההוצאה</h3>
+                <p id="form-message" role="status"></p>
+            </section>
 
-                   <div class="form-field">
-    <label for="payer">מי שילם את ההוצאה?</label>
-    <select id="payer" name="payer" required>
-        <option value="">בחירת משלם</option>
-    </select>
-</div>
-
-                    <div class="split-details">
-                    <h4>משתתפים בהוצאה:</h4>
-                         <div id="participants-list">
-                         </div>
-
-                    <h4>חלוקת הסכום בין המשתתפים:</h4>
-                    <button type="button" id="equal-split-button">חלוקה שווה מחדש</button>
-                        <div id="split-amounts">
-                        </div>
-
-                        <p id="split-total">סה"כ חלוקה: ₪0.00</p>
-                        <p id="split-error" role="alert"></p>
-                        </div>                </div>
-
-                <button type="submit" id="expense-submit-button" data-action="save-expense">חשב ושמור</button>
-
-            </form>
-                  </div>                  </div>                 <p id="form-message" role="status"></p>
-        </section>
             <div class="expenses-summary-column">
+                <section id="monthly-summary" class="card">
+                    <div class="card-heading">
+                        <h2>סיכום הוצאות החודש</h2>
+                        <div class="card-icon" aria-hidden="true">
+                            <i data-lucide="wallet"></i>
+                        </div>
+                    </div>
+                    <div class="monthly-total">
+                        <p>סה"כ החודש</p>
+                        <span id="monthly-total"></span>
+                    </div>
+                    <div id="category-summary">
+                    </div>
+                </section>
 
-      <section id="monthly-summary" class="card">
-             <div class="card-heading">
-                 <h2>סיכום הוצאות החודש</h2>
-                 <div class="card-icon" aria-hidden="true">
-                     <i data-lucide="wallet"></i>
-                 </div>
-             </div>
-             <div class="monthly-total">
-                 <p>סה"כ החודש</p>
-                 <span id="monthly-total"></span>
-             </div>
-             <div id="category-summary">
-             </div>
-        </section>
+                <section id="balances" class="card">
+                    <div class="card-heading">
+                        <h2>היתרות שלי</h2>
+                        <div class="card-icon" aria-hidden="true">
+                            <i data-lucide="coins"></i>
+                        </div>
+                    </div>
 
-        
-<section id="balances" class="card">
-            <div class="card-heading">
-                <h2>היתרות שלי</h2>
-                <div class="card-icon" aria-hidden="true">
-                    <i data-lucide="coins"></i>
-                </div>
+                    <div id="balances-list">
+                    </div>
+
+                    <h3>יתרה כוללת</h3>
+                    <p id="net-balance"></p>
+                </section>
+
+                <section id="expense-history" class="card">
+                    <div class="card-heading">
+                        <h2>היסטוריית הוצאות</h2>
+                        <div class="card-icon" aria-hidden="true">
+                            <i data-lucide="database"></i>
+                        </div>
+                    </div>
+
+                    <label for="filter-category">סינון לפי קטגוריה:</label>
+                    <select id="filter-category">
+                        <option value="all">כל הקטגוריות</option>
+                        <option value="fuel">דלק</option>
+                        <option value="insurance">ביטוח</option>
+                        <option value="maintenance">טיפול</option>
+                        <option value="repair">תיקון</option>
+                        <option value="other">אחר</option>
+                    </select>
+
+                    <p id="filtered-total" role="status"></p>
+
+                    <table id="expenses-table">
+                        <thead>
+                            <tr>
+                                <th>שם ההוצאה</th>
+                                <th>קטגוריה</th>
+                                <th>סכום</th>
+                                <th>תאריך</th>
+                                <th>פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenses-body"></tbody>
+                    </table>
+                </section>
             </div>
-
-                 <div id="balances-list">
-                </div>
-
-            <h3>יתרה כוללת</h3>
-                <p id="net-balance"></p>
-
-        </section>
-
-        
-<section id="expense-history" class="card">
-    <div class="card-heading">
-        <h2>היסטוריית הוצאות</h2>
-        <div class="card-icon" aria-hidden="true">
-            <i data-lucide="database"></i>
         </div>
-    </div>
-
-    <label for="filter-category">סינון לפי קטגוריה:</label>
-    <select id="filter-category">
-        <option value="all">כל הקטגוריות</option>
-        <option value="fuel">דלק</option>
-        <option value="insurance">ביטוח</option>
-        <option value="maintenance">טיפול</option>
-        <option value="repair">תיקון</option>
-        <option value="other">אחר</option>
-    </select>
-
-    <p id="filtered-total" role="status"></p>
-
-    <table id="expenses-table">
-        <thead>
-            <tr>
-                <th>שם ההוצאה</th>
-                <th>קטגוריה</th>
-                <th>סכום</th>
-                <th>תאריך</th>
-                <th>פעולות</th>
-            </tr>
-        </thead>
-        <tbody id="expenses-body"></tbody>
-    </table>
-
-</section>
-
-                    </div></div>
     </main>
 
     <footer class="site-footer">
