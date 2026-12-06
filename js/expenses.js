@@ -372,7 +372,9 @@ function renderHistory() {
     historyBody.textContent = "";
     let total = 0;
 
-    for (const expense of expenses) {
+    // ההוצאות נשמרות לפי סדר ההוספה, ולכן עוברים עליהן מהסוף להתחלה: החדשה ביותר למעלה
+    for (let index = expenses.length - 1; index >= 0; index--) {
+        const expense = expenses[index];
         if (filterSelect.value != "all" && expense.category != filterSelect.value) {
             continue;
         }
