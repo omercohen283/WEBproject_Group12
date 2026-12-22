@@ -22,6 +22,7 @@ function showUserSelect() {
     }
 }
 
+// החלפת משתמש והטענה מחדש של הדף
 function changeUser() {
     const select = document.getElementById("user-select");
     myCarData.setCurrentDriver(select.value);
@@ -95,6 +96,7 @@ function buildConfirmModal() {
     }
 }
 
+// חלונית אישור מחיקה; action רץ רק אחרי אישור
 function askToDelete(kind, name, action) {
     if (confirmModal == null) {
         buildConfirmModal();

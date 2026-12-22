@@ -237,6 +237,7 @@ const myCarData = {
         };
     },
 
+    // בודק שהנתונים השמורים במבנה הנכון, אחרת מתחילים מנתוני ההתחלה
     isValidStore: function (data) {
         if (data == null || typeof data != "object" || data.version != this.version) {
             return false;
@@ -433,6 +434,7 @@ const myCarData = {
         return maintenance;
     },
 
+    // בודק אם פרטי הרכב השתנו (רק בעל הרכב רשאי לשנות)
     isVehicleChanged: function (newVehicle, oldVehicle) {
         const fields = ["make", "model", "year", "color", "licenseNumber", "currentMileage"];
         for (const field of fields) {
@@ -628,6 +630,7 @@ const myCarData = {
         return { label: this.getMonthLabel(monthKey), totalCents: totalCents, categories: categories };
     },
 
+    // יתרה של הנהג מול כל נהג אחר; חיובי = חייבים לו
     getBalances: function (driverId) {
         const data = this.read();
         const rows = [];

@@ -134,6 +134,7 @@ function calculateDaysLeft(dueDate) {
     return days;
 }
 
+// כמה זמן נשאר לתזכורת, לפי תאריך או קילומטרים
 function getTimeLeftText(item) {
     if (item.date == "") {
         if (item.kilometer == "") {
@@ -160,6 +161,7 @@ function getTimeLeftText(item) {
     return "עוד " + daysLeft + " ימים";
 }
 
+// אוספת תזכורות וטיפולים מתוכננים לרשימה אחת
 function getUpcomingItems() {
     const items = [];
 
@@ -237,6 +239,7 @@ function openVehicleForm() {
     toggleElement("vehicle-form");
 }
 
+// שמירת פרטי הרכב מהטופס (רק בעל הרכב)
 function saveVehicle() {
     const makeModel = document.getElementById("make-model-input").value;
     const year = document.getElementById("year-input").value;
@@ -286,6 +289,7 @@ function openDriverForm() {
     toggleElement("driver-form");
 }
 
+// הוספת נהג חדש לרכב (רק בעל הרכב)
 function addDriver() {
     const input = document.getElementById("driver-name-input");
     const message = document.getElementById("driver-message");

@@ -93,6 +93,7 @@ function updateSplitTotal() {
     splitTotal.textContent = text;
 }
 
+// מחשבת מחדש את החלקים של המשתתפים לפי הסכום, בחלוקה שווה או אישית
 function refreshShares(expense) {
     const previous = {};
     for (const input of shares.querySelectorAll("input")) {
@@ -368,6 +369,7 @@ function addDeleteButton(parent, expense) {
     });
 }
 
+// היסטוריית ההוצאות, החדשה ביותר למעלה
 function renderHistory() {
     historyBody.textContent = "";
     let total = 0;
@@ -430,6 +432,7 @@ function renderMonthlySummary() {
     }
 }
 
+// יתרות מול שאר הנהגים
 function renderBalances() {
     const list = document.getElementById("balances-list");
     const balance = document.getElementById("net-balance");
@@ -459,6 +462,7 @@ function renderBalances() {
     }
 }
 
+// רענון כל הדף אחרי שינוי
 function renderExpenses() {
     renderHistory();
     renderMonthlySummary();
