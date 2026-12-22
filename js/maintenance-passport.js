@@ -716,6 +716,13 @@
             );
             treatmentForm.addEventListener("submit", (event) => {
                 event.preventDefault();
+                // valueFrom חותכת רווחים, לכן שם שמורכב רק מרווחים מגיע לכאן ריק
+                const treatmentName = valueFrom(treatmentForm, "treatmentName");
+                if (treatmentName === "") {
+                    showMessage("יש להזין סוג טיפול.");
+                    treatmentForm.elements.namedItem("treatmentName").focus();
+                    return;
+                }
                 const plannedDate = valueFrom(treatmentForm, "plannedDate");
                 if (!isFutureDate(plannedDate)) {
                     showMessage("תאריך היעד של הטיפול חייב להיות בעתיד.");
@@ -723,7 +730,7 @@
                 }
                 const treatment = {
                     id: createId(),
-                    name: valueFrom(treatmentForm, "treatmentName"),
+                    name: treatmentName,
                     plannedDate,
                     plannedKilometer: valueFrom(treatmentForm, "plannedKilometer")
                 };
