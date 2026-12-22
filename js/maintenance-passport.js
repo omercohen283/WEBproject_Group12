@@ -2,9 +2,12 @@
     "use strict";
 
     const page = document.body.dataset.page;
+    // קישורים זמניים לקבצים שהועלו (נעלמים ברענון)
     const temporaryDocumentUrls = new Map();
+    // אם הקריאה נכשלה לא נשמור, כדי לא לדרוס נתונים
     let storageWritable = true;
 
+    // מבנה ריק של נתוני התחזוקה
     function emptyData() {
         return {
             reminders: [],
@@ -58,6 +61,7 @@
     }
 
     // קריאה ושמירה של הנתונים
+    // מוודאת שכל השדות קיימים ובסוג הנכון גם אם הנתונים השמורים חסרים
     function normalizeData(parsed) {
         if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
             throw new TypeError("נתוני התחזוקה השמורים אינם בפורמט תקין.");
@@ -114,6 +118,7 @@
 
     let data = loadData();
 
+    // העתק של הנתונים, כדי לא לשנות את המקור לפני שהשמירה הצליחה
     function cloneData() {
         return {
             ...data,
@@ -126,6 +131,7 @@
         };
     }
 
+    // מעדכנת עותק, שומרת, ורק אם הצליח מחליפה את הנתונים
     function commitData(update) {
         if (!storageWritable) {
             showMessage("השמירה חסומה כי לא ניתן לקרוא את הנתונים הקיימים.");
@@ -149,6 +155,7 @@
         return false;
     }
 
+    // מזהה ייחודי לכל רשומה
     function createId() {
         if (window.crypto && typeof window.crypto.randomUUID === "function") {
             return window.crypto.randomUUID();
@@ -156,6 +163,7 @@
         return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     }
 
+    // ערך של שדה בטופס בלי רווחים בקצוות
     function valueFrom(form, name) {
         const field = form.elements.namedItem(name);
         return field ? field.value.trim() : "";
@@ -206,6 +214,7 @@
         return Boolean(value) && value > localDateValue(new Date());
     }
 
+    // מגבילה שדה תאריך לתאריכים עתידיים בלבד
     function configureFutureDateInput(input, required) {
         if (!input) {
             return;
@@ -239,6 +248,7 @@
         }
     }
 
+    // מוסיפה כפתור מחיקה לשורה
     function addDeleteButton(parent, action, label) {
         const button = document.createElement("button");
         button.type = "button";
@@ -272,6 +282,7 @@
         askToDelete(kind, recordTitle(collectionName, id), onConfirm);
     }
 
+    // מוחקת רשומה לפי מזהה, מחזירה אם הצליחה
     function removeById(collectionName, id) {
         if (!id) {
             return false;
@@ -391,6 +402,7 @@
         refreshIcons();
     }
 
+    // בונה את הסיכום, החיפוש והסינון של הטיפולים אם עוד לא קיימים
     function ensureMaintenanceControls() {
         const section = getElement("completed-treatments-section");
         const table = getElement("completed-treatments-table");
@@ -461,6 +473,7 @@
         }
     }
 
+    // ממלאת את רשימת הסינון בשמות הטיפולים שבוצעו
     function updateTypeFilter() {
         const filter = getElement("maintenance-treatment-type-filter");
         if (!filter) {
@@ -554,6 +567,7 @@
         refreshIcons();
     }
 
+    // מחשבת את סך העלויות ואת הטיפול הבא
     function updateTreatmentSummary() {
         const total = getElement("completed-treatment-cost-total");
         if (total) {
@@ -574,6 +588,7 @@
             return;
         }
 
+        // ממיינים לפי תאריך, ואם שווה לפי קילומטראז׳; בלי ערך זה בסוף
         const candidates = [...data.plannedTreatments].sort((left, right) => {
             const leftDate = left.plannedDate
                 ? new Date(`${left.plannedDate}T00:00:00`).getTime()
@@ -593,6 +608,7 @@
             return leftKilometer - rightKilometer;
         });
 
+        // הטיפול הקרוב ביותר, ובודקים אם הוא מתקרב או באיחור
         const next = candidates[0];
         let status = "מתוכנן";
         if (next.plannedDate) {
@@ -633,6 +649,7 @@
 
     // אירועים של דף התחזוקה
     function installMaintenanceEvents() {
+        // הוספת תזכורת: חייבת תאריך עתידי
         const reminderForm = getElement("reminder-form");
         if (reminderForm) {
             configureFutureDateInput(
@@ -662,6 +679,7 @@
             });
         }
 
+        // עריכה ומחיקה של תזכורות (אירוע אחד על הרשימה כולה)
         const remindersList = getElement("reminders-list");
         if (remindersList) {
             remindersList.addEventListener("submit", (event) => {
@@ -745,6 +763,7 @@
             });
         }
 
+        // עריכת טיפול מתוכנן, או סימון שלו כבוצע (עובר להיסטוריה)
         const plannedList = getElement("planned-treatments-list");
         if (plannedList) {
             plannedList.addEventListener("submit", (event) => {
@@ -826,6 +845,7 @@
             });
         }
 
+        // מחיקת טיפול מההיסטוריה
         const completedList = getElement("completed-treatments-list");
         if (completedList) {
             completedList.addEventListener("click", (event) => {
@@ -850,6 +870,7 @@
         }
     }
 
+    // ממלאת את טופס עריכת הרכב בנתונים הקיימים
     function fillVehicleForm() {
         const form = getElement("vehicle-details-form");
         if (!form) {
@@ -865,6 +886,7 @@
             data.vehicle.currentMileage || "";
     }
 
+    // מוסיפה שנים לרשימה הנגללת, מהשנה הנוכחית אחורה
     function populateVehicleYearOptions() {
         const yearSelect = getElement("vehicle-year-input");
         const currentYear = new Date().getFullYear();
@@ -920,6 +942,7 @@
         refreshIcons();
     }
 
+    // הצגת ההערות על הרכב
     function renderNotes() {
         const list = getElement("vehicle-notes-list");
         const template = getElement("vehicle-note-template");
@@ -961,6 +984,7 @@
         refreshIcons();
     }
 
+    // טבלת הטיפולים שהושלמו בתיק הרכב
     function renderTreatmentHistory() {
         const list = getElement("passport-treatment-history");
         const template = getElement("passport-treatment-row-template");
@@ -999,6 +1023,7 @@
         refreshIcons();
     }
 
+    // טבלת המסמכים; אחרי רענון הקובץ עצמו לא זמין
     function renderDocuments() {
         const list = getElement("vehicle-documents-list");
         const template = getElement("vehicle-document-row-template");
@@ -1048,6 +1073,7 @@
             );
             const link = row.querySelector("[data-document-link]");
             link.setAttribute("aria-label", `פתיחת הקובץ: ${description}`);
+            // הקישור נקבע למטה: זמני אם הקובץ הועלה עכשיו, אחרת הקישור השמור
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.textContent = "פתיחת הקובץ";
@@ -1105,6 +1131,7 @@
             }
         }
 
+        // עריכת פרטי הרכב: שנת הייצור לא יכולה להיות בעתיד
         const vehicleForm = getElement("vehicle-details-form");
         if (vehicleForm) {
             const yearInput = vehicleForm.elements.namedItem("year");
@@ -1151,6 +1178,7 @@
 
         const yearSelect = getElement("vehicle-year-input");
         if (yearSelect) {
+            // שינוי שנה ישירות מהרשימה הנגללת
             yearSelect.addEventListener("change", () => {
                 const year = yearSelect.value;
                 if (commitData((nextData) => {
@@ -1167,6 +1195,7 @@
             });
         }
 
+        // הוספה, עריכה ומחיקה של הערות
         const noteForm = getElement("vehicle-note-form");
         if (noteForm) {
             noteForm.addEventListener("submit", (event) => {
@@ -1227,6 +1256,7 @@
             });
         }
 
+        // העלאת מסמך: רק תמונה או PDF
         const documentForm = getElement("document-upload-form");
         const documentType = getElement("document-type");
         const fileInput = getElement("document-file");
@@ -1266,6 +1296,7 @@
                     isImage: (file.type || "").startsWith("image/") ||
                         isImageFileName(file.name)
                 };
+                // בדיקת סוג הקובץ
                 const isPdf = file.type === "application/pdf" ||
                     /\.pdf$/i.test(file.name);
                 if (!documentRecord.isImage && !isPdf) {
@@ -1339,6 +1370,7 @@
             });
         }
 
+        // משחררים את הקישורים הזמניים כשעוזבים את הדף
         window.addEventListener("pagehide", () => {
             for (const preview of temporaryDocumentUrls.values()) {
                 window.URL.revokeObjectURL(preview.url);
@@ -1358,6 +1390,7 @@
         }
     });
 
+    // הפעלה לפי הדף שנטען
     if (page === "maintenance") {
         installMaintenanceEvents();
         renderMaintenance();
