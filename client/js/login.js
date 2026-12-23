@@ -5,7 +5,7 @@ loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const body = {
-        name: document.getElementById("username").value,
+        email: document.getElementById("email").value,
         password: document.getElementById("password").value
     };
 

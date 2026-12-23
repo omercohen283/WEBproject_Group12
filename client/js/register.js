@@ -7,6 +7,7 @@ registerForm.addEventListener("submit", function (event) {
 
     const body = {
         name: document.getElementById("username").value,
+        email: document.getElementById("email").value,
         password: document.getElementById("password").value,
         carCode: document.getElementById("car-code").value
     };

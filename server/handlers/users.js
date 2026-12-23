@@ -7,10 +7,10 @@ function makeCarCode() {
 }
 
 // נהג חדש נשמר בטבלה ומוחזר ללקוח (בלי הסיסמה)
-function saveDriver(res, name, password, carId, isOwner, carCode) {
+function saveDriver(res, name, email, password, carId, isOwner, carCode) {
   sql.execute(
-    'INSERT INTO users (name, password, car_id, is_owner) VALUES (?, ?, ?, ?)',
-    [name, password, carId, isOwner],
+    'INSERT INTO users (name, email, password, car_id, is_owner) VALUES (?, ?, ?, ?, ?)',
+    [name, email, password, carId, isOwner],
     (err, result) => {
       if (err) return serverError(res, err);
       res.status(201).json({
@@ -24,9 +24,14 @@ function saveDriver(res, name, password, carId, isOwner, carCode) {
   );
 }
 
+// בדיקה פשוטה של כתובת מייל: טקסט, @, ואז דומיין עם נקודה, בלי רווחים
+function isValidEmail(email) {
+  return email.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 // POST /register - הרשמה. בלי קוד רכב נפתח רכב חדש, עם קוד מצטרפים לרכב קיים
 function register(req, res) {
-  const { name, password, carCode } = req.body || {};
+  const { name, email, password, carCode } = req.body || {};
 
   // בדיקות תקינות בשרת, בלי להסתמך על הלקוח
   if (typeof name !== 'string' || name.trim() === '') {
@@ -34,6 +39,9 @@ function register(req, res) {
   }
   if (name.trim().length > 30) {
     return res.status(400).json({ error: 'שם המשתמש ארוך מדי (עד 30 תווים).' });
+  }
+  if (typeof email !== 'string' || !isValidEmail(email.trim())) {
+    return res.status(400).json({ error: 'כתובת המייל אינה תקינה.' });
   }
   if (typeof password !== 'string' || password.length < 4 || password.length > 50) {
     return res.status(400).json({ error: 'הסיסמה חייבת להכיל 4 עד 50 תווים.' });
@@ -43,12 +51,16 @@ function register(req, res) {
   }
 
   const cleanName = name.trim();
+  const cleanEmail = email.trim().toLowerCase();
   const cleanCode = (carCode || '').trim().toUpperCase();
 
-  // האם השם כבר תפוס
-  sql.execute('SELECT id FROM users WHERE name = ?', [cleanName], (err, rows) => {
+  // האם השם או המייל כבר תפוסים
+  sql.execute('SELECT name, email FROM users WHERE name = ? OR email = ?', [cleanName, cleanEmail], (err, rows) => {
     if (err) return serverError(res, err);
     if (rows.length > 0) {
+      if (rows[0].email === cleanEmail) {
+        return res.status(409).json({ error: 'כתובת המייל כבר רשומה.' });
+      }
       return res.status(409).json({ error: 'שם המשתמש כבר תפוס.' });
     }
 
@@ -59,7 +71,7 @@ function register(req, res) {
         if (cars.length === 0) {
           return res.status(404).json({ error: 'לא נמצא רכב עם הקוד הזה.' });
         }
-        saveDriver(res, cleanName, password, cars[0].id, 0, cleanCode);
+        saveDriver(res, cleanName, cleanEmail, password, cars[0].id, 0, cleanCode);
       });
       return;
     }
@@ -68,27 +80,30 @@ function register(req, res) {
     const newCode = makeCarCode();
     sql.execute('INSERT INTO cars (code) VALUES (?)', [newCode], (err, result) => {
       if (err) return serverError(res, err);
-      saveDriver(res, cleanName, password, result.insertId, 1, newCode);
+      saveDriver(res, cleanName, cleanEmail, password, result.insertId, 1, newCode);
     });
   });
 }
 
-// POST /login - התחברות לפי שם וסיסמה
+// POST /login - התחברות לפי מייל וסיסמה
 function login(req, res) {
-  const { name, password } = req.body || {};
+  const { email, password } = req.body || {};
 
-  if (typeof name !== 'string' || name.trim() === '' || typeof password !== 'string' || password === '') {
-    return res.status(400).json({ error: 'יש להזין שם משתמש וסיסמה.' });
+  if (typeof email !== 'string' || email.trim() === '' || typeof password !== 'string' || password === '') {
+    return res.status(400).json({ error: 'יש להזין מייל וסיסמה.' });
+  }
+  if (!isValidEmail(email.trim())) {
+    return res.status(400).json({ error: 'כתובת המייל אינה תקינה.' });
   }
 
   sql.execute(
-    'SELECT users.id, users.name, users.car_id, users.is_owner, cars.code FROM users JOIN cars ON cars.id = users.car_id WHERE users.name = ? AND users.password = ?',
-    [name.trim(), password],
+    'SELECT users.id, users.name, users.car_id, users.is_owner, cars.code FROM users JOIN cars ON cars.id = users.car_id WHERE users.email = ? AND users.password = ?',
+    [email.trim().toLowerCase(), password],
     (err, rows) => {
       if (err) return serverError(res, err);
       if (rows.length === 0) {
-        // לא מפרטים מה שגוי, כדי לא לחשוף אילו שמות קיימים
-        return res.status(401).json({ error: 'שם משתמש או סיסמה שגויים.' });
+        // לא מפרטים מה שגוי, כדי לא לחשוף אילו מיילים קיימים
+        return res.status(401).json({ error: 'מייל או סיסמה שגויים.' });
       }
       const user = rows[0];
       res.json({

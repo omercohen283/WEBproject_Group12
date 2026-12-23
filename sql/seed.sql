@@ -6,10 +6,10 @@ INSERT INTO cars (code, make, model, year, color, license_number, current_mileag
 VALUES ('AUDI01', 'אאודי', 'A1', '2016', 'לבן', '123-45-678', 98500);
 
 -- מיקה (2) היא בעלת הרכב
-INSERT INTO users (name, password, car_id, is_owner)
-VALUES ('עומר', '1234', 1, 0),
-       ('מיקה', '1234', 1, 1),
-       ('טליה', '1234', 1, 0);
+INSERT INTO users (name, email, password, car_id, is_owner)
+VALUES ('עומר', 'omer@mycar.com', '1234', 1, 0),
+       ('מיקה', 'mika@mycar.com', '1234', 1, 1),
+       ('טליה', 'talia@mycar.com', '1234', 1, 0);
 
 INSERT INTO expenses (car_id, name, category, date, cents, description, payer_id, created_by)
 VALUES (1, 'דלק', 'fuel', DATE_FORMAT(CURDATE(), '%Y-%m-01'), 30000, '', 3, 3),
