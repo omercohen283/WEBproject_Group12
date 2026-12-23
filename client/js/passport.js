@@ -218,8 +218,13 @@
             const item = template.content.firstElementChild.cloneNode(true);
             item.dataset.recordId = note.id;
             item.querySelector("[data-note-content]").textContent = note.content;
-            item.querySelector("[data-note-related-item]").textContent =
-                note.relatedItem || "—";
+            // השורה "קשורה ל" מוצגת רק להערה שיש לה פריט קשור
+            const relatedItem = item.querySelector("[data-note-related-item]");
+            if (note.relatedItem) {
+                relatedItem.textContent = note.relatedItem;
+            } else {
+                relatedItem.parentElement.remove();
+            }
 
             const date = item.querySelector("[data-note-date]");
             date.textContent = formatDate(note.date);

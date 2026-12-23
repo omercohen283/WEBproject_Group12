@@ -29,7 +29,7 @@ function checkContent(content) {
 // GET /notes?userId=1 - הערות הרכב
 function getNotes(req, res) {
   withDriver(res, req.query.userId, (userId, carId) => {
-    sql.execute('SELECT id, content, related_item, date FROM notes WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
+    sql.execute('SELECT id, content, related_item, date FROM notes WHERE car_id = ? ORDER BY id DESC', [carId], (err, rows) => {
       if (err) return serverError(res, err);
       res.json(rows.map(row => ({
         id: row.id,
