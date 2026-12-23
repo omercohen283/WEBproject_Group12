@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const users = require('./handlers/users.js');
+const expenses = require('./handlers/expenses.js');
 const app = express();
 const port = 3000;
 
@@ -20,6 +21,14 @@ app.get('/status', (req, res) => {
 // הרשמה והתחברות (הדפים שולחים אליהם עם fetch)
 app.post('/register', users.register);
 app.post('/login', users.login);
+app.get('/drivers', users.getDrivers);
+
+// הוצאות ויתרות (userId נשלח בכל בקשה כדי לדעת מי המשתמש)
+app.get('/expenses', expenses.getExpenses);
+app.post('/expenses', expenses.addExpense);
+app.put('/expenses/:id', expenses.updateExpense);
+app.delete('/expenses/:id', expenses.deleteExpense);
+app.get('/balances', expenses.getBalances);
 
 app.listen(port, () => {
   console.log('Listening on port ' + port);

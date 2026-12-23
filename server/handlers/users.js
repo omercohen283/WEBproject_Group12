@@ -1,14 +1,9 @@
 const sql = require('../db.js');
+const { serverError, withDriver } = require('./helpers.js');
 
 // קוד רכב אקראי בן 6 תווים, למשל K3F9QZ
 function makeCarCode() {
   return Math.random().toString(36).slice(2, 8).toUpperCase();
-}
-
-// שגיאת שרת כללית: הפרטים נשארים בטרמינל ולא נשלחים למשתמש
-function serverError(res, err) {
-  console.error(err);
-  return res.status(500).json({ error: 'אירעה שגיאה בשרת, נסו שוב.' });
 }
 
 // נהג חדש נשמר בטבלה ומוחזר ללקוח (בלי הסיסמה)
@@ -107,4 +102,14 @@ function login(req, res) {
   );
 }
 
-module.exports = { register, login };
+// GET /drivers?userId=1 - הנהגים של הרכב של המשתמש
+function getDrivers(req, res) {
+  withDriver(res, req.query.userId, (userId, carId) => {
+    sql.execute('SELECT id, name, is_owner FROM users WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
+      if (err) return serverError(res, err);
+      res.json(rows.map(row => ({ id: row.id, name: row.name, isOwner: row.is_owner })));
+    });
+  });
+}
+
+module.exports = { register, login, getDrivers };

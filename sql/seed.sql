@@ -1,0 +1,26 @@
+-- נתוני הדגמה (הרכב והנהגים והוצאות מחלק ב'). מריצים פעם אחת אחרי setup.sql
+-- הסיסמה של כל הנהגים היא 1234, רק לבדיקות
+USE mycar;
+
+INSERT INTO cars (code, make, model, year, color, license_number, current_mileage)
+VALUES ('AUDI01', 'אאודי', 'A1', '2016', 'לבן', '123-45-678', 98500);
+
+-- מיקה (2) היא בעלת הרכב
+INSERT INTO users (name, password, car_id, is_owner)
+VALUES ('עומר', '1234', 1, 0),
+       ('מיקה', '1234', 1, 1),
+       ('טליה', '1234', 1, 0);
+
+INSERT INTO expenses (car_id, name, category, date, cents, description, payer_id, created_by)
+VALUES (1, 'דלק', 'fuel', DATE_FORMAT(CURDATE(), '%Y-%m-01'), 30000, '', 3, 3),
+       (1, 'תיקון מראה', 'repair', DATE_FORMAT(CURDATE(), '%Y-%m-02'), 45000, '', 2, 2),
+       (1, 'ביטוח יומי', 'insurance', DATE_FORMAT(CURDATE(), '%Y-%m-03'), 25000, 'ביטוח לבן זוג יומי', 3, 3),
+       (1, 'טיפול תקופתי', 'maintenance', DATE_FORMAT(CURDATE(), '%Y-%m-04'), 157000, '', 2, 2),
+       (1, 'שטיפת רכב', 'other', DATE_FORMAT(CURDATE(), '%Y-%m-05'), 8000, '', 1, 1);
+
+INSERT INTO expense_shares (expense_id, user_id, cents)
+VALUES (1, 1, 10000), (1, 2, 10000), (1, 3, 10000),
+       (2, 2, 45000),
+       (3, 3, 25000),
+       (4, 1, 52334), (4, 2, 52333), (4, 3, 52333),
+       (5, 1, 4000), (5, 3, 4000);
