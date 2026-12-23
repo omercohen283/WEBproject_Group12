@@ -4,6 +4,9 @@
 
     // מי שלא התחבר מועבר לדף ההתחברות
     const user = requireLogin();
+    if (user == null) {
+        return;
+    }
 
     // הנתונים כפי שהגיעו מהשרת
     let car = null;

@@ -279,7 +279,8 @@ function toggleElement(elementId) {
 
 // עריכת פרטי הרכב
 function openVehicleForm() {
-    document.getElementById("make-model-input").value = getMakeModel(car);
+    document.getElementById("make-input").value = car.make;
+    document.getElementById("model-input").value = car.model;
     document.getElementById("year-input").value = car.year;
     document.getElementById("number-input").value = car.licenseNumber;
     document.getElementById("kilometers-input").value = car.currentMileage;
@@ -290,24 +291,18 @@ function openVehicleForm() {
 
 // שליחת פרטי הרכב לשרת (השרת בודק שהמשתמש הוא בעל הרכב ושהפרטים תקינים)
 function saveVehicle() {
-    const makeModel = document.getElementById("make-model-input").value;
+    // יצרן ודגם בשדות נפרדים, כמו בתיק הרכב (כדי ש-"Land Rover" לא ייחתך באמצע)
+    const make = document.getElementById("make-input").value.trim();
+    const model = document.getElementById("model-input").value.trim();
     const year = document.getElementById("year-input").value;
     const number = document.getElementById("number-input").value;
     const kilometers = document.getElementById("kilometers-input").value;
     const message = document.getElementById("vehicle-message");
 
-    if (makeModel == "" || year == "" || number == "" || kilometers == "") {
+    if (make == "" || year == "" || number == "" || kilometers == "") {
         message.setAttribute("class", "form-message negative");
         message.innerHTML = "יש למלא את כל השדות";
         return;
-    }
-
-    let make = makeModel;
-    let model = "";
-    const spaceIndex = makeModel.indexOf(" ");
-    if (spaceIndex != -1) {
-        make = makeModel.slice(0, spaceIndex);
-        model = makeModel.slice(spaceIndex + 1).trim();
     }
 
     const body = {
@@ -347,8 +342,11 @@ function applyOwnerRules() {
 document.getElementById("edit-vehicle-button").addEventListener("click", openVehicleForm);
 document.getElementById("save-vehicle-button").addEventListener("click", saveVehicle);
 
-showUserName();
-loadCarAndDrivers();
-showExpenses();
-showBalances();
+// טוענים נתונים רק אם יש משתמש מחובר (אחרת הדף כבר עובר לדף ההתחברות)
+if (loggedInUser != null) {
+    showUserName();
+    loadCarAndDrivers();
+    showExpenses();
+    showBalances();
+}
 lucide.createIcons();

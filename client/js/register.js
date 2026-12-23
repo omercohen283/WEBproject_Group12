@@ -12,10 +12,16 @@ registerForm.addEventListener("submit", function (event) {
         carCode: document.getElementById("car-code").value
     };
 
-    // אחרי הרשמה מציגים את קוד הרכב, כדי שאפשר יהיה לתת אותו לנהגים אחרים
+    // אחרי הרשמה: מי שפתח רכב חדש רואה את קוד הרכב כדי לתת אותו לנהגים אחרים,
+    // ומי שהצטרף לרכב קיים רואה רק הודעת הצלחה
     sendToServer("/register", body, registerMessage, function (user) {
         registerForm.style.display = "none";
-        document.getElementById("new-car-code").textContent = user.carCode;
+        if (user.isOwner == 1) {
+            document.getElementById("new-car-code").textContent = user.carCode;
+        } else {
+            document.getElementById("owner-done").style.display = "none";
+            document.getElementById("joined-done").style.display = "block";
+        }
         registerDone.style.display = "block";
     });
 });

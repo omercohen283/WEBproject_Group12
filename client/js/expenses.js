@@ -558,7 +558,10 @@ equalSplitButton.addEventListener("click", function () {
 form.addEventListener("submit", saveExpense);
 filterSelect.addEventListener("change", renderHistory);
 
-loadPageData(renderExpenses);
+// טוענים נתונים רק אם יש משתמש מחובר (אחרת הדף כבר עובר לדף ההתחברות)
+if (loggedInUser != null) {
+    loadPageData(renderExpenses);
+}
 
 if (window.location.hash == "#new") {
     openNewExpense();

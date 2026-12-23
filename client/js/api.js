@@ -6,7 +6,13 @@ function getLoggedInUser() {
     if (text == null) {
         return null;
     }
-    return JSON.parse(text);
+    // אם הנתון השמור פגום, מתייחסים אליו כאילו המשתמש לא התחבר
+    try {
+        return JSON.parse(text);
+    } catch (error) {
+        localStorage.removeItem("mycar-user");
+        return null;
+    }
 }
 
 // מי שלא התחבר מועבר לדף ההתחברות
