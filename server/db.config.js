@@ -1,7 +1,12 @@
-// פרטי החיבור למסד הנתונים. את המשתמש והסיסמה לא כותבים בקוד אלא בטרמינל:
-// export DB_USER=mycar_user
-// read -s "DB_PASSWORD?MySQL password: "
-// export DB_PASSWORD
+// פרטי החיבור למסד הנתונים. את המשתמש והסיסמה לא כותבים בקוד אלא בטרמינל, לפני שמפעילים את השרת.
+// Mac או Linux:
+//   export DB_USER=mycar_user
+//   read -s DB_PASSWORD
+//   export DB_PASSWORD
+// Git Bash ב-Windows:
+//   export DB_USER=mycar_user
+//   read -s -p "MySQL password: " DB_PASSWORD
+//   export DB_PASSWORD
 
 module.exports = {
   HOST: 'localhost',
