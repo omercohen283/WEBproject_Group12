@@ -1,34 +1,6 @@
 // site.js - קוד שמשותף לכל הדפים
 
 
-// בחירת משתמש בסימולציה
-function showUserSelect() {
-    const select = document.getElementById("user-select");
-    if (select == null) {
-        return;
-    }
-
-    const currentDriver = myCarData.getCurrentDriver();
-    select.textContent = "";
-
-    for (let driver of myCarData.getDrivers()) {
-        const option = document.createElement("option");
-        option.value = driver.id;
-        option.textContent = driver.name;
-        if (currentDriver != null && driver.id == currentDriver.id) {
-            option.selected = true;
-        }
-        select.appendChild(option);
-    }
-}
-
-// החלפת משתמש והטענה מחדש של הדף
-function changeUser() {
-    const select = document.getElementById("user-select");
-    myCarData.setCurrentDriver(select.value);
-    window.location.reload();
-}
-
 function logout() {
     // מוחקים את הנהג שהתחבר (נשמר בדפדפן בזמן ההתחברות)
     localStorage.removeItem("mycar-user");
@@ -132,13 +104,6 @@ document.addEventListener("keydown", function (event) {
         details.open = false;
     }
 });
-
-showUserSelect();
-
-const userSelect = document.getElementById("user-select");
-if (userSelect != null) {
-    userSelect.addEventListener("change", changeUser);
-}
 
 const logoutButton = document.getElementById("logout-button");
 if (logoutButton != null) {

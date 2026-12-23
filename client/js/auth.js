@@ -11,26 +11,16 @@ function saveLoggedInUser(user) {
     }
 }
 
-// שליחת הטופס לשרת. אם הצליח - שומרים את הנהג, אחרת מציגים את השגיאה
+// שליחת טופס התחברות או הרשמה. אם הצליח - שומרים את הנהג, אחרת מציגים את השגיאה
 function sendToServer(url, body, messageElement, onSuccess) {
     messageElement.textContent = "";
 
-    fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-    })
-        .then(function (response) {
-            return response.json().then(function (data) {
-                if (response.ok) {
-                    saveLoggedInUser(data);
-                    onSuccess(data);
-                } else {
-                    messageElement.textContent = data.error;
-                }
-            });
-        })
-        .catch(function () {
-            messageElement.textContent = "לא ניתן להתחבר לשרת. בדקו שהשרת פועל ונסו שוב.";
-        });
+    callServer("POST", url, body, function (ok, data) {
+        if (ok) {
+            saveLoggedInUser(data);
+            onSuccess(data);
+        } else {
+            messageElement.textContent = data.error;
+        }
+    });
 }

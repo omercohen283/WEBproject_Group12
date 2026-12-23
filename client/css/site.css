@@ -145,22 +145,6 @@ main {
     margin-inline-start: auto;
 }
 
-.user-switch-label {
-    font-size: 14px;
-    white-space: nowrap;
-}
-
-.main-header .user-switch {
-    width: auto;
-    min-height: 0;
-    border: 1px solid var(--light-border);
-    border-radius: 20px;
-    padding: 8px 12px;
-    font-size: 14px;
-    background-color: var(--white);
-    cursor: pointer;
-}
-
 .main-header .logout-button {
     width: auto;
     margin: 0;
@@ -570,10 +554,6 @@ main > section:nth-of-type(6) { animation-delay: 0.4s; }
 
     .main-header .mobile-navigation nav a {
         padding: 12px 14px;
-    }
-
-    .user-switch-label {
-        display: none;
     }
 
     .page-banner {

@@ -469,148 +469,15 @@ const myCarData = {
         return this.read().plannedTreatments;
     },
 
-    getExpenses: function () {
-        return this.read().expenses;
-    },
-
-    // בדיקות תקינות להוצאה לפני שמירה
-    checkExpense: function (data, expense) {
-        let currentDriverExists = false;
-        for (const driver of data.drivers) {
-            if (driver.id == data.currentDriverId) {
-                currentDriverExists = true;
-            }
-        }
-        if (!currentDriverExists || expense.createdBy != data.currentDriverId) {
-            return "יש להגדיר משתמש נוכחי מתוך רשימת הנהגים לפני שמירת הוצאה.";
-        }
-
-        if (typeof expense.name != "string" || expense.name.trim() == "") {
-            return "יש למלא שם הוצאה.";
-        }
-        if (this.categories[expense.category] == undefined) {
-            return "יש לבחור קטגוריה.";
-        }
-        if (typeof expense.date != "string" || expense.date.length != 10 || isNaN(new Date(expense.date))) {
-            return "יש להזין תאריך תקין.";
-        }
-        if (typeof expense.cents != "number" || expense.cents % 1 != 0 || expense.cents <= 0 || expense.cents > 100000000) {
-            return "הסכום חייב להיות חיובי, עד מיליון ש\"ח.";
-        }
-
-        let payerExists = false;
-        for (const driver of data.drivers) {
-            if (driver.id == expense.payer) {
-                payerExists = true;
-            }
-        }
-        if (!payerExists) {
-            return "יש לבחור נהג ששילם.";
-        }
-
-        let total = 0;
-        let participantsCount = 0;
-        let onlyParticipant = "";
-        for (const driverId in expense.shares) {
-            let driverExists = false;
-            for (const driver of data.drivers) {
-                if (driver.id == driverId) {
-                    driverExists = true;
-                }
-            }
-            const share = expense.shares[driverId];
-            if (!driverExists || typeof share != "number" || share % 1 != 0 || share <= 0) {
-                return "החלוקה כוללת משתתף או סכום לא תקינים.";
-            }
-            total += share;
-            participantsCount++;
-            onlyParticipant = driverId;
-        }
-        if (participantsCount == 0) {
-            return "יש לבחור לפחות משתתף אחד.";
-        }
-        if (total != expense.cents) {
-            return "סכום החלוקה צריך להיות " + this.formatMoney(expense.cents) + ".";
-        }
-        if (participantsCount == 1 && onlyParticipant != expense.payer) {
-            return "בהוצאה אישית (משתתף אחד) המשתתף הוא גם המשלם.";
-        }
-
-        return "";
-    },
-
-    // שמירה ומחיקה של הוצאות
-    saveExpense: function (expense, editingId) {
-        const data = this.read();
-
-        const problem = this.checkExpense(data, expense);
-        if (problem != "") {
-            return { ok: false, error: problem };
-        }
-
-        if (editingId == null) {
-            expense.id = data.nextExpenseId;
-            data.nextExpenseId++;
-            data.expenses.push(expense);
-        } else {
-            let index = -1;
-            for (let i = 0; i < data.expenses.length; i++) {
-                if (data.expenses[i].id == editingId) {
-                    index = i;
-                }
-            }
-            if (index == -1) {
-                return { ok: false, error: "ההוצאה כבר לא קיימת." };
-            }
-            if (data.expenses[index].createdBy != data.currentDriverId) {
-                return { ok: false, error: "אפשר לערוך רק הוצאות שהוספת." };
-            }
-            expense.id = editingId;
-            data.expenses[index] = expense;
-        }
-
-        if (!this.write(data)) {
-            return { ok: false, error: this.getStorageErrorText() };
-        }
-        return { ok: true, expenses: data.expenses };
-    },
-
-    deleteExpense: function (expenseId) {
-        const data = this.read();
-        const remaining = [];
-        let found = false;
-
-        for (const expense of data.expenses) {
-            if (expense.id == expenseId) {
-                found = true;
-                if (expense.createdBy != data.currentDriverId) {
-                    return { ok: false, error: "אפשר למחוק רק הוצאות שהוספת." };
-                }
-            } else {
-                remaining.push(expense);
-            }
-        }
-
-        if (!found) {
-            return { ok: false, error: "ההוצאה כבר לא קיימת." };
-        }
-
-        data.expenses = remaining;
-        if (!this.write(data)) {
-            return { ok: false, error: this.getStorageErrorText() };
-        }
-        return { ok: true, expenses: data.expenses };
-    },
-
-    // חישוב סיכום חודשי ויתרות - משמש גם את דף הבית וגם את דף ההוצאות
-    getMonthlySummary: function (monthKey) {
+    // סיכום חודשי לפי קטגוריה, מתוך רשימת ההוצאות שהגיעה מהשרת. משמש את דף הבית ואת דף ההוצאות
+    getMonthlySummary: function (expenses, monthKey) {
         if (monthKey == undefined) {
             monthKey = this.getMonthKey();
         }
 
         const totals = {};
         let totalCents = 0;
-        for (const expense of this.read().expenses) {
+        for (const expense of expenses) {
             if (this.getMonthKey(expense.date) == monthKey) {
                 totalCents += expense.cents;
                 if (totals[expense.category] == undefined) {
@@ -628,33 +495,5 @@ const myCarData = {
         }
 
         return { label: this.getMonthLabel(monthKey), totalCents: totalCents, categories: categories };
-    },
-
-    // יתרה של הנהג מול כל נהג אחר; חיובי = חייבים לו
-    getBalances: function (driverId) {
-        const data = this.read();
-        const rows = [];
-        let netCents = 0;
-
-        for (const driver of data.drivers) {
-            if (driver.id == driverId) {
-                continue;
-            }
-
-            let cents = 0;
-            for (const expense of data.expenses) {
-                if (expense.payer == driverId && expense.shares[driver.id] != undefined) {
-                    cents += expense.shares[driver.id];
-                }
-                if (expense.payer == driver.id && expense.shares[driverId] != undefined) {
-                    cents -= expense.shares[driverId];
-                }
-            }
-
-            rows.push({ driverId: driver.id, name: driver.name, cents: cents });
-            netCents += cents;
-        }
-
-        return { rows: rows, netCents: netCents };
     }
 };

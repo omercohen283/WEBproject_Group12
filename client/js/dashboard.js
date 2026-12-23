@@ -10,11 +10,12 @@ function getMakeModel(vehicle) {
     return (vehicle.make + " " + vehicle.model).trim();
 }
 
-function showUserName() {
-    const driver = myCarData.getCurrentDriver();
+// הנהג שהתחבר. מי שלא התחבר מועבר לדף ההתחברות
+const loggedInUser = requireLogin();
 
-    if (driver != null) {
-        document.getElementById("user-name").innerHTML = escapeHtml(driver.name);
+function showUserName() {
+    if (loggedInUser != null) {
+        document.getElementById("user-name").innerHTML = escapeHtml(loggedInUser.name);
     }
 }
 
@@ -50,8 +51,16 @@ function showDrivers() {
     document.getElementById("drivers-list").innerHTML = listContent;
 }
 
+// סיכום ההוצאות של החודש, לפי ההוצאות שהגיעו מהשרת
 function showExpenses() {
-    const summary = myCarData.getMonthlySummary();
+    callServer("GET", "/expenses?userId=" + loggedInUser.id, null, function (ok, expenses) {
+        if (ok) {
+            showMonthlySummary(myCarData.getMonthlySummary(expenses));
+        }
+    });
+}
+
+function showMonthlySummary(summary) {
     let listContent = "";
 
     for (let category of summary.categories) {
@@ -76,15 +85,16 @@ function showExpenses() {
     document.getElementById("expense-categories-list").innerHTML = listContent;
 }
 
-// יתרות מול כל נהג
+// יתרות מול כל נהג (החישוב נעשה בשרת)
 function showBalances() {
-    const currentDriver = myCarData.getCurrentDriver();
-    let balances = { rows: [], netCents: 0 };
+    callServer("GET", "/balances?userId=" + loggedInUser.id, null, function (ok, balances) {
+        if (ok) {
+            showBalanceRows(balances);
+        }
+    });
+}
 
-    if (currentDriver != null) {
-        balances = myCarData.getBalances(currentDriver.id);
-    }
-
+function showBalanceRows(balances) {
     let owedToMe = 0;
     let iOwe = 0;
     let listContent = "";
