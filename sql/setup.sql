@@ -43,3 +43,26 @@ CREATE TABLE IF NOT EXISTS expense_shares (
   cents INT NOT NULL,
   PRIMARY KEY (expense_id, user_id)
 );
+
+-- תזכורת של הרכב (טסט, ביטוח). תאריך ריק אם לא נקבע, וקילומטראז' ריק (NULL) אם לא נקבע
+CREATE TABLE IF NOT EXISTS reminders (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  car_id INT NOT NULL,
+  type VARCHAR(100) NOT NULL,
+  date VARCHAR(10) NOT NULL DEFAULT '',
+  kilometer INT NULL
+);
+
+-- טיפול. status = 'planned' לטיפול מתוכנן, ו-'completed' אחרי שסימנו אותו כבוצע
+-- (סימון כבוצע הוא עדכון של אותה שורה, והעלות נשמרת באגורות)
+CREATE TABLE IF NOT EXISTS treatments (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  car_id INT NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  status VARCHAR(10) NOT NULL DEFAULT 'planned',
+  planned_date VARCHAR(10) NOT NULL DEFAULT '',
+  planned_kilometer INT NULL,
+  completion_date VARCHAR(10) NOT NULL DEFAULT '',
+  completion_kilometer INT NULL,
+  cost_cents INT NULL
+);

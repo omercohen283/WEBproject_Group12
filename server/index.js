@@ -3,6 +3,7 @@ const path = require('path');
 const users = require('./handlers/users.js');
 const expenses = require('./handlers/expenses.js');
 const car = require('./handlers/car.js');
+const maintenance = require('./handlers/maintenance.js');
 const app = express();
 const port = 3000;
 
@@ -34,6 +35,17 @@ app.post('/expenses', expenses.addExpense);
 app.put('/expenses/:id', expenses.updateExpense);
 app.delete('/expenses/:id', expenses.deleteExpense);
 app.get('/balances', expenses.getBalances);
+
+// תחזוקה: תזכורות וטיפולים
+app.get('/reminders', maintenance.getReminders);
+app.post('/reminders', maintenance.addReminder);
+app.put('/reminders/:id', maintenance.updateReminder);
+app.delete('/reminders/:id', maintenance.deleteReminder);
+app.get('/treatments', maintenance.getTreatments);
+app.post('/treatments', maintenance.addTreatment);
+app.put('/treatments/:id', maintenance.updateTreatment);
+app.put('/treatments/:id/complete', maintenance.completeTreatment);
+app.delete('/treatments/:id', maintenance.deleteTreatment);
 
 app.listen(port, () => {
   console.log('Listening on port ' + port);

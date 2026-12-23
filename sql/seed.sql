@@ -24,3 +24,13 @@ VALUES (1, 1, 10000), (1, 2, 10000), (1, 3, 10000),
        (3, 3, 25000),
        (4, 1, 52334), (4, 2, 52333), (4, 3, 52333),
        (5, 1, 4000), (5, 3, 4000);
+
+INSERT INTO reminders (car_id, type, date, kilometer)
+VALUES (1, 'טסט לרכב', '2026-02-09', 105000),
+       (1, 'חידוש ביטוח', '2026-08-08', NULL),
+       (1, 'חידוש רישיון פלסטיק - מיקה', '2026-12-25', NULL);
+
+INSERT INTO treatments (car_id, name, status, planned_date, planned_kilometer, completion_date, completion_kilometer, cost_cents)
+VALUES (1, 'החלפת רפידות בלם', 'planned', '2027-03-15', 110000, '', NULL, NULL),
+       (1, 'טיפול תקופתי', 'completed', DATE_FORMAT(CURDATE(), '%Y-%m-04'), NULL, DATE_FORMAT(CURDATE(), '%Y-%m-04'), 98000, 157000),
+       (1, 'החלפת מצבר', 'completed', '2026-05-12', NULL, '2026-05-12', 91500, 250000);
