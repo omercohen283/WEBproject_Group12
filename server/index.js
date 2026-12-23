@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const users = require('./handlers/users.js');
 const app = express();
 const port = 3000;
 
@@ -15,6 +16,10 @@ app.use(express.static(path.join(__dirname, '..', 'client')));
 app.get('/status', (req, res) => {
   res.send('Server is running');
 });
+
+// הרשמה והתחברות (הדפים שולחים אליהם עם fetch)
+app.post('/register', users.register);
+app.post('/login', users.login);
 
 app.listen(port, () => {
   console.log('Listening on port ' + port);

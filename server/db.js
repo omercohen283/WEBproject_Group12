@@ -1,0 +1,17 @@
+const mysql = require('mysql2');
+const dbConfig = require('./db.config.js');
+
+// חיבור אחד למסד הנתונים, כל הקבצים בשרת משתמשים בו
+const connection = mysql.createConnection({
+  host: dbConfig.HOST,
+  user: dbConfig.USER,
+  password: dbConfig.PASSWORD,
+  database: dbConfig.DB,
+  allowPublicKeyRetrieval: true
+});
+
+connection.connect(error => {
+  if (error) throw error;
+  console.log('Connected to MySQL');
+});
+module.exports = connection;
