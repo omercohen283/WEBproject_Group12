@@ -191,14 +191,22 @@ function getTimeLeftText(item) {
 
 // אוספת תזכורות וטיפולים מתוכננים לרשימה אחת
 function getUpcomingItems(reminders, plannedTreatments) {
+    const allItems = [];
     const items = [];
 
     for (let reminder of reminders) {
-        items.push({ title: reminder.type, date: reminder.date, kilometer: reminder.kilometer });
+        allItems.push({ title: reminder.type, date: reminder.date, kilometer: reminder.kilometer });
     }
 
     for (let treatment of plannedTreatments) {
-        items.push({ title: treatment.name, date: treatment.plannedDate, kilometer: treatment.plannedKilometer });
+        allItems.push({ title: treatment.name, date: treatment.plannedDate, kilometer: treatment.plannedKilometer });
+    }
+
+    // פריטים שהמועד שלהם עבר לא מוצגים בדף הבית
+    for (let item of allItems) {
+        if (item.date == "" || calculateDaysLeft(item.date + "T00:00:00") >= 0) {
+            items.push(item);
+        }
     }
 
     items.sort(function (first, second) {
