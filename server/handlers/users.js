@@ -22,7 +22,8 @@ function saveDriver(res, name, email, password, carId, isOwner, carCode) {
         name: name,
         carId: carId,
         isOwner: isOwner,
-        carCode: carCode
+        // קוד הרכב נשלח רק לבעלים, שהוא זה שמזמין נהגים חדשים
+        carCode: isOwner === 1 ? carCode : null
       });
     }
   );
@@ -115,7 +116,7 @@ function login(req, res) {
         name: user.name,
         carId: user.car_id,
         isOwner: user.is_owner,
-        carCode: user.code
+        carCode: user.is_owner === 1 ? user.code : null
       });
     }
   );

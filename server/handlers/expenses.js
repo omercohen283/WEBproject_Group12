@@ -128,6 +128,42 @@ function replaceExpense(expenseId, body, done) {
   });
 }
 
+// מחיקת הוצאה והחלוקה שלה בטרנזקציה אחת: או ששתיהן נמחקות, או ששום דבר לא משתנה
+function removeExpense(expenseId, done) {
+  sql.getConnection((err, conn) => {
+    if (err) return done(err);
+
+    // ביטול כל מה שנעשה בטרנזקציה ושחרור החיבור
+    function fail(err) {
+      conn.rollback(() => {
+        conn.release();
+        done(err);
+      });
+    }
+
+    conn.beginTransaction((err) => {
+      if (err) {
+        conn.release();
+        return done(err);
+      }
+
+      conn.execute('DELETE FROM expense_shares WHERE expense_id = ?', [expenseId], (err) => {
+        if (err) return fail(err);
+
+        conn.execute('DELETE FROM expenses WHERE id = ?', [expenseId], (err) => {
+          if (err) return fail(err);
+
+          conn.commit((err) => {
+            if (err) return fail(err);
+            conn.release();
+            done(null);
+          });
+        });
+      });
+    });
+  });
+}
+
 // הנהגים של הרכב, כדי לוודא שהמשלם והמשתתפים שייכים לאותו רכב
 function getDriverIds(res, carId, callback) {
   sql.execute('SELECT id FROM users WHERE car_id = ?', [carId], (err, rows) => {
@@ -261,13 +297,9 @@ function deleteExpense(req, res) {
         return res.status(403).json({ error: 'אפשר למחוק רק הוצאות שהוספת.' });
       }
 
-      sql.execute('DELETE FROM expense_shares WHERE expense_id = ?', [expenseId], (err) => {
+      removeExpense(expenseId, (err) => {
         if (err) return serverError(res, err);
-
-        sql.execute('DELETE FROM expenses WHERE id = ?', [expenseId], (err) => {
-          if (err) return serverError(res, err);
-          res.json({ id: expenseId });
-        });
+        res.json({ id: expenseId });
       });
     });
   });
