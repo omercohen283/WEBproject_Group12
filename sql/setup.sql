@@ -1,4 +1,6 @@
 -- יצירת מסד הנתונים והטבלאות של MyCar. מריצים פעם אחת (הנתונים להדגמה נמצאים ב-seed.sql)
+-- קידוד עברית לחיבור הנוכחי
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS mycar CHARACTER SET utf8mb4;
 USE mycar;
 

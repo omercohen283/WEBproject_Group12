@@ -1,5 +1,7 @@
 -- נתוני הדגמה (הרכב והנהגים והוצאות מחלק ב'). מריצים פעם אחת אחרי setup.sql
 -- הסיסמה של כל הנהגים היא 1234, רק לבדיקות
+-- קידוד עברית: בלי השורה הזו שמות בעברית יכולים להישמר משובשים (למשל ב-Windows)
+SET NAMES utf8mb4;
 USE mycar;
 
 INSERT INTO cars (code, make, model, year, color, license_number, current_mileage)
