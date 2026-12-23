@@ -407,14 +407,6 @@ const myCarData = {
         return this.write(data);
     },
 
-    getReminders: function () {
-        return this.read().reminders;
-    },
-
-    getPlannedTreatments: function () {
-        return this.read().plannedTreatments;
-    },
-
     // סיכום חודשי לפי קטגוריה, מתוך רשימת ההוצאות שהגיעה מהשרת. משמש את דף הבית ואת דף ההוצאות
     getMonthlySummary: function (expenses, monthKey) {
         if (monthKey == undefined) {

@@ -190,14 +190,14 @@ function getTimeLeftText(item) {
 }
 
 // אוספת תזכורות וטיפולים מתוכננים לרשימה אחת
-function getUpcomingItems() {
+function getUpcomingItems(reminders, plannedTreatments) {
     const items = [];
 
-    for (let reminder of myCarData.getReminders()) {
+    for (let reminder of reminders) {
         items.push({ title: reminder.type, date: reminder.date, kilometer: reminder.kilometer });
     }
 
-    for (let treatment of myCarData.getPlannedTreatments()) {
+    for (let treatment of plannedTreatments) {
         items.push({ title: treatment.name, date: treatment.plannedDate, kilometer: treatment.plannedKilometer });
     }
 
@@ -215,10 +215,25 @@ function getUpcomingItems() {
     return items;
 }
 
+// תזכורות וטיפולים מתוכננים מהשרת
 function showReminders() {
+    callServer("GET", "/reminders?userId=" + loggedInUser.id, null, function (ok, reminders) {
+        if (!ok) {
+            return;
+        }
+
+        callServer("GET", "/treatments?userId=" + loggedInUser.id, null, function (ok, treatments) {
+            if (ok) {
+                showUpcomingItems(getUpcomingItems(reminders, treatments.planned));
+            }
+        });
+    });
+}
+
+function showUpcomingItems(items) {
     let listContent = "";
 
-    for (let item of getUpcomingItems()) {
+    for (let item of items) {
         let details = "ללא תאריך";
         if (item.date != "") {
             details = myCarData.formatLongDate(item.date);

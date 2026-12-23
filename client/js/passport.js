@@ -1,7 +1,6 @@
 (() => {
     "use strict";
 
-    const page = document.body.dataset.page;
     // קישורים זמניים לקבצים שהועלו (נעלמים ברענון)
     const temporaryDocumentUrls = new Map();
     // אם הקריאה נכשלה לא נשמור, כדי לא לדרוס נתונים
@@ -46,19 +45,7 @@
         return `${descriptionType} של ${documentTypeLabel(type)}`;
     }
 
-    function getElement(id) {
-        return document.getElementById(id);
-    }
 
-    function showMessage(message) {
-        const status = page === "maintenance"
-            ? getElement("maintenance-message")
-            : getElement("passport-message");
-
-        if (status) {
-            status.textContent = message;
-        }
-    }
 
     // קריאה ושמירה של הנתונים
     // מוודאת שכל השדות קיימים ובסוג הנכון גם אם הנתונים השמורים חסרים
@@ -163,23 +150,7 @@
         return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     }
 
-    // ערך של שדה בטופס בלי רווחים בקצוות
-    function valueFrom(form, name) {
-        const field = form.elements.namedItem(name);
-        return field ? field.value.trim() : "";
-    }
 
-    // פונקציות עזר לתאריכים ולסכומים
-    function formatDate(value) {
-        if (!value) {
-            return "לא צוין";
-        }
-
-        const date = new Date(`${value}T00:00:00`);
-        return Number.isNaN(date.getTime())
-            ? value
-            : new Intl.DateTimeFormat("he-IL").format(date);
-    }
 
     function formatDocumentDate(value) {
         if (!value) {
@@ -196,69 +167,11 @@
             }).format(date);
     }
 
-    function formatCurrency(value) {
-        return new Intl.NumberFormat("he-IL", {
-            style: "currency",
-            currency: "ILS"
-        }).format(Number(value) || 0);
-    }
 
-    function localDateValue(date) {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
-    }
 
-    function isFutureDate(value) {
-        return Boolean(value) && value > localDateValue(new Date());
-    }
 
-    // מגבילה שדה תאריך לתאריכים עתידיים בלבד
-    function configureFutureDateInput(input, required) {
-        if (!input) {
-            return;
-        }
 
-        const tomorrow = new Date();
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        input.min = localDateValue(tomorrow);
-        input.required = required;
 
-        const validate = () => {
-            if (!input.value && !required) {
-                input.setCustomValidity("");
-                return;
-            }
-            input.setCustomValidity(
-                isFutureDate(input.value)
-                    ? ""
-                    : "יש לבחור תאריך עתידי."
-            );
-        };
-
-        input.addEventListener("input", validate);
-        input.addEventListener("change", validate);
-        validate();
-    }
-
-    function refreshIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === "function") {
-            window.lucide.createIcons();
-        }
-    }
-
-    // מוסיפה כפתור מחיקה לשורה
-    function addDeleteButton(parent, action, label) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.action = action;
-        button.setAttribute("aria-label", label);
-        const icon = document.createElement("i");
-        icon.dataset.lucide = "trash-2";
-        button.append(icon, document.createTextNode(" מחיקה"));
-        parent.append(button);
-    }
 
     // מחיקה עם חלונית אישור
     function recordTitle(collectionName, id) {
@@ -304,571 +217,14 @@
         });
     }
 
-    // הצגת תזכורות וטיפולים (דף התחזוקה)
-    function renderReminders() {
-        const list = getElement("reminders-list");
-        const template = getElement("reminder-item-template");
-        if (!list || !template) {
-            return;
-        }
 
-        list.innerHTML = "";
-        if (data.reminders.length === 0) {
-            const emptyItem = document.createElement("li");
-            emptyItem.textContent = "אין כרגע תזכורות להצגה.";
-            list.append(emptyItem);
-            refreshIcons();
-            return;
-        }
 
-        for (const reminder of data.reminders) {
-            const item = template.content.firstElementChild.cloneNode(true);
-            item.dataset.recordId = reminder.id;
-            item.querySelector("[data-reminder-name]").textContent =
-                reminder.type || "תזכורת";
 
-            const date = item.querySelector("[data-reminder-date]");
-            date.textContent = formatDate(reminder.date);
-            date.dateTime = reminder.date || "";
 
-            const kilometer = item.querySelector("[data-reminder-kilometer]");
-            kilometer.textContent = reminder.kilometer || "לא צוין";
 
-            const editForm = item.querySelector(".reminder-edit-form");
-            if (editForm) {
-                const editDate = editForm.elements.namedItem("reminderDate");
-                editDate.value = reminder.date || "";
-                configureFutureDateInput(editDate, false);
-                editForm.elements.namedItem("reminderKilometer").value =
-                    reminder.kilometer || "";
-            }
 
-            addDeleteButton(
-                item,
-                "delete-reminder",
-                `מחיקת תזכורת ${reminder.type || ""}`
-            );
-            list.append(item);
-        }
 
-        refreshIcons();
-    }
 
-    function renderPlannedTreatments() {
-        const list = getElement("planned-treatments-list");
-        const template = getElement("planned-treatment-template");
-        if (!list || !template) {
-            return;
-        }
-
-        list.innerHTML = "";
-        if (data.plannedTreatments.length === 0) {
-            const emptyItem = document.createElement("li");
-            emptyItem.textContent = "אין כרגע טיפולים מתוכננים להצגה.";
-            list.append(emptyItem);
-            refreshIcons();
-            return;
-        }
-
-        for (const treatment of data.plannedTreatments) {
-            const item = template.content.firstElementChild.cloneNode(true);
-            item.dataset.recordId = treatment.id;
-            item.querySelector("[data-treatment-name]").textContent = treatment.name;
-
-            const date = item.querySelector("[data-planned-date]");
-            date.textContent = formatDate(treatment.plannedDate);
-            date.dateTime = treatment.plannedDate || "";
-
-            item.querySelector("[data-planned-kilometer]").textContent =
-                treatment.plannedKilometer || "לא צוין";
-
-            const editForm = item.querySelector(".treatment-edit-form");
-            if (editForm) {
-                const editDate = editForm.elements.namedItem("plannedDate");
-                editDate.value = treatment.plannedDate || "";
-                configureFutureDateInput(editDate, false);
-                editForm.elements.namedItem("plannedKilometer").value =
-                    treatment.plannedKilometer || "";
-            }
-
-            addDeleteButton(
-                item,
-                "delete-planned-treatment",
-                `מחיקת טיפול ${treatment.name}`
-            );
-            list.append(item);
-        }
-
-        refreshIcons();
-    }
-
-    // בונה את הסיכום, החיפוש והסינון של הטיפולים אם עוד לא קיימים
-    function ensureMaintenanceControls() {
-        const section = getElement("completed-treatments-section");
-        const table = getElement("completed-treatments-table");
-        if (!section || !table) {
-            return;
-        }
-
-        let summary = getElement("maintenance-treatment-summary");
-        if (!summary) {
-            summary = document.createElement("div");
-            summary.id = "maintenance-treatment-summary";
-
-            const costs = document.createElement("p");
-            costs.append("עלות טיפולים שהושלמו: ");
-            const total = document.createElement("strong");
-            total.id = "completed-treatment-cost-total";
-            costs.append(total);
-
-            const next = document.createElement("p");
-            next.append("הטיפול הבא: ");
-            const nextName = document.createElement("strong");
-            nextName.id = "next-treatment-summary";
-            next.append(nextName);
-
-            summary.append(costs, next);
-            section.insertBefore(summary, table);
-        }
-
-        let filters = getElement("maintenance-treatment-filters");
-        if (!filters) {
-            filters = document.createElement("div");
-            filters.id = "maintenance-treatment-filters";
-
-            const searchLabel = document.createElement("label");
-            searchLabel.htmlFor = "maintenance-treatment-search";
-            searchLabel.textContent = "חיפוש טיפול:";
-
-            const search = document.createElement("input");
-            search.type = "text";
-            search.id = "maintenance-treatment-search";
-            search.placeholder = "חיפוש לפי שם הטיפול";
-
-            const typeLabel = document.createElement("label");
-            typeLabel.htmlFor = "maintenance-treatment-type-filter";
-            typeLabel.textContent = "סינון לפי סוג:";
-
-            const typeFilter = document.createElement("select");
-            typeFilter.id = "maintenance-treatment-type-filter";
-            const allTypes = document.createElement("option");
-            allTypes.value = "";
-            allTypes.textContent = "כל סוגי הטיפולים";
-            typeFilter.append(allTypes);
-
-            filters.append(searchLabel, search, typeLabel, typeFilter);
-            section.insertBefore(filters, table);
-
-            search.addEventListener("input", renderCompletedTreatments);
-            typeFilter.addEventListener("change", renderCompletedTreatments);
-        }
-
-        const headerRow = table.querySelector("thead tr");
-        if (headerRow && !headerRow.querySelector("[data-action-column]")) {
-            const actionHeading = document.createElement("th");
-            actionHeading.scope = "col";
-            actionHeading.dataset.actionColumn = "true";
-            actionHeading.textContent = "פעולות";
-            headerRow.append(actionHeading);
-        }
-    }
-
-    // ממלאת את רשימת הסינון בשמות הטיפולים שבוצעו
-    function updateTypeFilter() {
-        const filter = getElement("maintenance-treatment-type-filter");
-        if (!filter) {
-            return;
-        }
-
-        const selected = filter.value;
-        filter.innerHTML = "";
-
-        const allTypes = document.createElement("option");
-        allTypes.value = "";
-        allTypes.textContent = "כל סוגי הטיפולים";
-        filter.append(allTypes);
-
-        const types = new Set(
-            data.completedTreatments
-                .map((treatment) => treatment.name)
-                .filter(Boolean)
-        );
-        for (const type of types) {
-            const option = document.createElement("option");
-            option.value = type;
-            option.textContent = type;
-            filter.append(option);
-        }
-
-        filter.value = types.has(selected) ? selected : "";
-    }
-
-    function appendCell(row, value) {
-        const cell = document.createElement("td");
-        cell.textContent = value;
-        row.append(cell);
-        return cell;
-    }
-
-    function renderCompletedTreatments() {
-        const list = getElement("completed-treatments-list");
-        const table = getElement("completed-treatments-table");
-        if (!list || !table) {
-            return;
-        }
-
-        updateTypeFilter();
-        list.innerHTML = "";
-
-        const search = getElement("maintenance-treatment-search");
-        const typeFilter = getElement("maintenance-treatment-type-filter");
-        const query = search ? search.value.trim().toLocaleLowerCase("he") : "";
-        const selectedType = typeFilter ? typeFilter.value : "";
-        const filtered = data.completedTreatments.filter((treatment) => {
-            const matchesSearch = !query ||
-                (treatment.name || "").toLocaleLowerCase("he").includes(query);
-            const matchesType = !selectedType || treatment.name === selectedType;
-            return matchesSearch && matchesType;
-        });
-
-        if (filtered.length === 0) {
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
-            cell.colSpan = 5;
-            cell.textContent = data.completedTreatments.length === 0
-                ? "עדיין לא הושלמו טיפולים."
-                : "לא נמצאו טיפולים התואמים לסינון.";
-            row.append(cell);
-            list.append(row);
-            updateTreatmentSummary();
-            refreshIcons();
-            return;
-        }
-
-        for (const treatment of filtered) {
-            const row = document.createElement("tr");
-            row.dataset.recordId = treatment.id;
-            appendCell(row, treatment.name);
-            appendCell(row, formatDate(treatment.completionDate));
-            appendCell(row, treatment.completionKilometer || "לא צוין");
-            appendCell(row, formatCurrency(treatment.cost));
-
-            const actions = document.createElement("td");
-            addDeleteButton(
-                actions,
-                "delete-completed-treatment",
-                `מחיקת טיפול ${treatment.name}`
-            );
-            row.append(actions);
-            list.append(row);
-        }
-
-        updateTreatmentSummary();
-        refreshIcons();
-    }
-
-    // מחשבת את סך העלויות ואת הטיפול הבא
-    function updateTreatmentSummary() {
-        const total = getElement("completed-treatment-cost-total");
-        if (total) {
-            const sum = data.completedTreatments.reduce(
-                (amount, treatment) => amount + (Number(treatment.cost) || 0),
-                0
-            );
-            total.textContent = formatCurrency(sum);
-        }
-
-        const nextSummary = getElement("next-treatment-summary");
-        if (!nextSummary) {
-            return;
-        }
-
-        if (data.plannedTreatments.length === 0) {
-            nextSummary.textContent = "לא נקבע טיפול נוסף.";
-            return;
-        }
-
-        // ממיינים לפי תאריך, ואם שווה לפי קילומטראז׳; בלי ערך זה בסוף
-        const candidates = [...data.plannedTreatments].sort((left, right) => {
-            const leftDate = left.plannedDate
-                ? new Date(`${left.plannedDate}T00:00:00`).getTime()
-                : Number.POSITIVE_INFINITY;
-            const rightDate = right.plannedDate
-                ? new Date(`${right.plannedDate}T00:00:00`).getTime()
-                : Number.POSITIVE_INFINITY;
-            if (leftDate !== rightDate) {
-                return leftDate - rightDate;
-            }
-            const leftKilometer = left.plannedKilometer === ""
-                ? Number.POSITIVE_INFINITY
-                : Number(left.plannedKilometer);
-            const rightKilometer = right.plannedKilometer === ""
-                ? Number.POSITIVE_INFINITY
-                : Number(right.plannedKilometer);
-            return leftKilometer - rightKilometer;
-        });
-
-        // הטיפול הקרוב ביותר, ובודקים אם הוא מתקרב או באיחור
-        const next = candidates[0];
-        let status = "מתוכנן";
-        if (next.plannedDate) {
-            const dueDate = new Date(`${next.plannedDate}T00:00:00`);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const daysRemaining = Math.ceil((dueDate - today) / 86400000);
-            if (daysRemaining < 0) {
-                status = "באיחור";
-            } else if (daysRemaining <= 30) {
-                status = "מתקרב";
-            }
-        } else if (next.plannedKilometer && data.vehicle.currentMileage) {
-            const kilometersRemaining =
-                Number(next.plannedKilometer) - Number(data.vehicle.currentMileage);
-            if (kilometersRemaining < 0) {
-                status = "עבר את הקילומטראז׳ היעד";
-            } else if (kilometersRemaining <= 500) {
-                status = "מתקרב";
-            }
-        }
-
-        const dueDetails = next.plannedDate
-            ? ` — ${formatDate(next.plannedDate)}`
-            : next.plannedKilometer
-                ? ` — ${next.plannedKilometer} ק״מ`
-                : "";
-        const statusText = status === "מתוכנן" ? "" : ` (${status})`;
-        nextSummary.textContent = `${next.name}${dueDetails}${statusText}`;
-    }
-
-    function renderMaintenance() {
-        ensureMaintenanceControls();
-        renderReminders();
-        renderPlannedTreatments();
-        renderCompletedTreatments();
-    }
-
-    // אירועים של דף התחזוקה
-    function installMaintenanceEvents() {
-        // הוספת תזכורת: חייבת תאריך עתידי
-        const reminderForm = getElement("reminder-form");
-        if (reminderForm) {
-            configureFutureDateInput(
-                reminderForm.elements.namedItem("reminderDate"),
-                true
-            );
-            reminderForm.addEventListener("submit", (event) => {
-                event.preventDefault();
-                const date = valueFrom(reminderForm, "reminderDate");
-                if (!isFutureDate(date)) {
-                    showMessage("תאריך התזכורת חייב להיות בעתיד.");
-                    return;
-                }
-                const reminder = {
-                    id: createId(),
-                    type: valueFrom(reminderForm, "reminderType"),
-                    date,
-                    kilometer: valueFrom(reminderForm, "reminderKilometer")
-                };
-
-                if (!commitData((nextData) => nextData.reminders.push(reminder))) {
-                    return;
-                }
-                reminderForm.reset();
-                renderReminders();
-                showMessage("התזכורת נשמרה.");
-            });
-        }
-
-        // עריכה ומחיקה של תזכורות (אירוע אחד על הרשימה כולה)
-        const remindersList = getElement("reminders-list");
-        if (remindersList) {
-            remindersList.addEventListener("submit", (event) => {
-                const form = event.target;
-                if (!(form instanceof HTMLFormElement) ||
-                    !form.matches(".reminder-edit-form")) {
-                    return;
-                }
-                event.preventDefault();
-
-                const item = form.closest("[data-record-id]");
-                const id = item ? item.dataset.recordId : "";
-                const date = valueFrom(form, "reminderDate");
-                const kilometer = valueFrom(form, "reminderKilometer");
-                const saved = commitData((nextData) => {
-                    const reminder = nextData.reminders.find((entry) => entry.id === id);
-                    if (reminder) {
-                        reminder.date = date || reminder.date;
-                        reminder.kilometer = kilometer || reminder.kilometer;
-                    }
-                });
-                if (saved) {
-                    renderReminders();
-                    showMessage("התזכורת עודכנה.");
-                }
-            });
-
-            remindersList.addEventListener("click", (event) => {
-                const button = event.target.closest('button[data-action="delete-reminder"]');
-                if (!button) {
-                    return;
-                }
-                const item = button.closest("[data-record-id]");
-                if (!item) {
-                    return;
-                }
-                const id = item.dataset.recordId;
-                confirmDelete("reminders", id, "התזכורת", () => {
-                    if (removeById("reminders", id)) {
-                        renderReminders();
-                        showMessage("התזכורת נמחקה.");
-                    }
-                });
-            });
-        }
-
-        const treatmentForm = getElement("treatment-form");
-        if (treatmentForm) {
-            configureFutureDateInput(
-                treatmentForm.elements.namedItem("plannedDate"),
-                true
-            );
-            treatmentForm.addEventListener("submit", (event) => {
-                event.preventDefault();
-                // valueFrom חותכת רווחים, לכן שם שמורכב רק מרווחים מגיע לכאן ריק
-                const treatmentName = valueFrom(treatmentForm, "treatmentName");
-                if (treatmentName === "") {
-                    showMessage("יש להזין סוג טיפול.");
-                    treatmentForm.elements.namedItem("treatmentName").focus();
-                    return;
-                }
-                const plannedDate = valueFrom(treatmentForm, "plannedDate");
-                if (!isFutureDate(plannedDate)) {
-                    showMessage("תאריך היעד של הטיפול חייב להיות בעתיד.");
-                    return;
-                }
-                const treatment = {
-                    id: createId(),
-                    name: treatmentName,
-                    plannedDate,
-                    plannedKilometer: valueFrom(treatmentForm, "plannedKilometer")
-                };
-
-                if (!commitData((nextData) => nextData.plannedTreatments.push(treatment))) {
-                    return;
-                }
-                treatmentForm.reset();
-                renderPlannedTreatments();
-                updateTreatmentSummary();
-                showMessage("הטיפול נוסף לרשימת הטיפולים המתוכננים.");
-            });
-        }
-
-        // עריכת טיפול מתוכנן, או סימון שלו כבוצע (עובר להיסטוריה)
-        const plannedList = getElement("planned-treatments-list");
-        if (plannedList) {
-            plannedList.addEventListener("submit", (event) => {
-                const form = event.target;
-                if (!(form instanceof HTMLFormElement)) {
-                    return;
-                }
-
-                const item = form.closest("[data-record-id]");
-                const id = item ? item.dataset.recordId : "";
-
-                if (form.matches(".treatment-edit-form")) {
-                    event.preventDefault();
-                    const date = valueFrom(form, "plannedDate");
-                    const kilometer = valueFrom(form, "plannedKilometer");
-                    const saved = commitData((nextData) => {
-                        const treatment = nextData.plannedTreatments
-                            .find((entry) => entry.id === id);
-                        if (treatment) {
-                            treatment.plannedDate = date;
-                            treatment.plannedKilometer = kilometer;
-                        }
-                    });
-                    if (saved) {
-                        renderPlannedTreatments();
-                        updateTreatmentSummary();
-                        showMessage("פרטי הטיפול עודכנו.");
-                    }
-                    return;
-                }
-
-                if (form.matches(".treatment-completion-form")) {
-                    event.preventDefault();
-                    const completion = {
-                        completionDate: valueFrom(form, "completionDate"),
-                        completionKilometer: valueFrom(form, "completionKilometer"),
-                        cost: valueFrom(form, "treatmentCost")
-                    };
-                    const saved = commitData((nextData) => {
-                        const index = nextData.plannedTreatments
-                            .findIndex((entry) => entry.id === id);
-                        if (index === -1) {
-                            return;
-                        }
-                        const [planned] = nextData.plannedTreatments.splice(index, 1);
-                        nextData.completedTreatments.push({
-                            ...planned,
-                            ...completion,
-                            type: planned.name
-                        });
-                    });
-                    if (saved) {
-                        renderPlannedTreatments();
-                        renderCompletedTreatments();
-                        showMessage("הטיפול הועבר להיסטוריה.");
-                    }
-                }
-            });
-
-            plannedList.addEventListener("click", (event) => {
-                const button = event.target.closest(
-                    'button[data-action="delete-planned-treatment"]'
-                );
-                if (!button) {
-                    return;
-                }
-                const item = button.closest("[data-record-id]");
-                if (!item) {
-                    return;
-                }
-                const id = item.dataset.recordId;
-                confirmDelete("plannedTreatments", id, "הטיפול", () => {
-                    if (removeById("plannedTreatments", id)) {
-                        renderPlannedTreatments();
-                        renderCompletedTreatments();
-                        showMessage("הטיפול המתוכנן נמחק.");
-                    }
-                });
-            });
-        }
-
-        // מחיקת טיפול מההיסטוריה
-        const completedList = getElement("completed-treatments-list");
-        if (completedList) {
-            completedList.addEventListener("click", (event) => {
-                const button = event.target.closest(
-                    'button[data-action="delete-completed-treatment"]'
-                );
-                if (!button) {
-                    return;
-                }
-                const row = button.closest("[data-record-id]");
-                if (!row) {
-                    return;
-                }
-                const id = row.dataset.recordId;
-                confirmDelete("completedTreatments", id, "הטיפול", () => {
-                    if (removeById("completedTreatments", id)) {
-                        renderCompletedTreatments();
-                        showMessage("הטיפול נמחק מההיסטוריה.");
-                    }
-                });
-            });
-        }
-    }
 
     // ממלאת את טופס עריכת הרכב בנתונים הקיימים
     function fillVehicleForm() {
@@ -985,7 +341,7 @@
     }
 
     // טבלת הטיפולים שהושלמו בתיק הרכב
-    function renderTreatmentHistory() {
+    function renderTreatmentHistory(completedTreatments) {
         const list = getElement("passport-treatment-history");
         const template = getElement("passport-treatment-row-template");
         if (!list || !template) {
@@ -993,7 +349,7 @@
         }
 
         list.innerHTML = "";
-        if (data.completedTreatments.length === 0) {
+        if (completedTreatments.length === 0) {
             const row = document.createElement("tr");
             row.id = "empty-treatment-history";
             const cell = document.createElement("td");
@@ -1005,18 +361,17 @@
             return;
         }
 
-        for (const treatment of data.completedTreatments) {
+        for (const treatment of completedTreatments) {
             const row = template.content.firstElementChild.cloneNode(true);
             const date = row.querySelector("[data-completion-date]");
             date.textContent = formatDate(treatment.completionDate);
             date.dateTime = treatment.completionDate || "";
             row.querySelector("[data-treatment-name]").textContent = treatment.name;
-            row.querySelector("[data-treatment-type]").textContent =
-                treatment.type || treatment.name;
+            row.querySelector("[data-treatment-type]").textContent = treatment.name;
             row.querySelector("[data-completion-mileage]").textContent =
                 treatment.completionKilometer || "לא צוין";
             row.querySelector("[data-treatment-cost]").textContent =
-                formatCurrency(treatment.cost);
+                formatCurrency(treatment.costCents / 100);
             list.append(row);
         }
 
@@ -1114,11 +469,27 @@
         }
     }
 
+    // היסטוריית הטיפולים מגיעה מהשרת
+    function loadTreatmentHistory() {
+        const user = requireLogin();
+        if (user == null) {
+            return;
+        }
+
+        callServer("GET", "/treatments?userId=" + user.id, null, (ok, result) => {
+            if (ok) {
+                renderTreatmentHistory(result.completed);
+            } else {
+                showMessage(result.error);
+            }
+        });
+    }
+
     function renderPassport() {
         renderVehicle();
         renderNotes();
-        renderTreatmentHistory();
         renderDocuments();
+        loadTreatmentHistory();
     }
 
     // אירועים של דף תיק הרכב
@@ -1379,26 +750,9 @@
         });
     }
 
-    document.addEventListener("click", (event) => {
-        const closeButton = event.target.closest("[data-action='close-details']");
-        if (!closeButton) {
-            return;
-        }
-        const details = closeButton.closest("details");
-        if (details) {
-            details.open = false;
-        }
-    });
-
-    // הפעלה לפי הדף שנטען
-    if (page === "maintenance") {
-        installMaintenanceEvents();
-        renderMaintenance();
-    } else if (page === "passport") {
-        installPassportEvents();
-        renderPassport();
-        applyOwnerRules();
-    }
+    installPassportEvents();
+    renderPassport();
+    applyOwnerRules();
 
     refreshIcons();
 })();
