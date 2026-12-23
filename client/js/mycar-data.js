@@ -368,60 +368,6 @@ const myCarData = {
         return { ok: false, error: "הנהג לא נמצא." };
     },
 
-    // הוספת נהג חדש - רק בעל הרכב יכול
-    addDriver: function (name) {
-        const cleanName = name.trim();
-
-        if (!this.isCurrentDriverOwner()) {
-            return { ok: false, error: this.getOwnerOnlyError() };
-        }
-        if (cleanName == "") {
-            return { ok: false, error: "יש להזין שם נהג" };
-        }
-
-        const data = this.read();
-        for (const driver of data.drivers) {
-            if (driver.name == cleanName) {
-                return { ok: false, error: "הנהג כבר קיים ברשימה" };
-            }
-        }
-
-        const newDriver = { id: "driver-" + data.nextDriverId, name: cleanName };
-        data.nextDriverId++;
-        data.drivers.push(newDriver);
-
-        if (!this.write(data)) {
-            return { ok: false, error: this.getStorageErrorText() };
-        }
-        return { ok: true, driver: newDriver };
-    },
-
-    getVehicle: function () {
-        return this.read().vehicle;
-    },
-
-    // עדכון פרטי הרכב - רק בעל הרכב יכול
-    saveVehicle: function (vehicle) {
-        if (!this.isCurrentDriverOwner()) {
-            return { ok: false, error: this.getOwnerOnlyError() };
-        }
-        if (vehicle.make.trim() == "" || vehicle.year == "" ||
-            vehicle.licenseNumber.trim() == "" || vehicle.currentMileage == "") {
-            return { ok: false, error: "יש למלא את כל השדות" };
-        }
-        if (isNaN(Number(vehicle.currentMileage)) || Number(vehicle.currentMileage) < 0) {
-            return { ok: false, error: "הקילומטראז' חייב להיות מספר חיובי" };
-        }
-
-        const data = this.read();
-        data.vehicle = vehicle;
-
-        if (!this.write(data)) {
-            return { ok: false, error: this.getStorageErrorText() };
-        }
-        return { ok: true };
-    },
-
     maintenanceKeys: ["reminders", "plannedTreatments", "completedTreatments", "vehicle", "notes", "documents"],
 
     // פונקציות לדפי התחזוקה ותיק הרכב

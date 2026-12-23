@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const users = require('./handlers/users.js');
 const expenses = require('./handlers/expenses.js');
+const car = require('./handlers/car.js');
 const app = express();
 const port = 3000;
 
@@ -22,6 +23,10 @@ app.get('/status', (req, res) => {
 app.post('/register', users.register);
 app.post('/login', users.login);
 app.get('/drivers', users.getDrivers);
+
+// פרטי הרכב
+app.get('/car', car.getCar);
+app.put('/car', car.updateCar);
 
 // הוצאות ויתרות (userId נשלח בכל בקשה כדי לדעת מי המשתמש)
 app.get('/expenses', expenses.getExpenses);

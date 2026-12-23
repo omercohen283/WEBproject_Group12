@@ -519,3 +519,14 @@
     border-color: var(--dark-gray);
     color: var(--white);
 }
+
+/* קוד הרכב, מוצג רק לבעל הרכב */
+.car-code-line {
+    margin: 16px 0 0;
+    color: var(--secondary-gray);
+}
+
+.car-code-line strong {
+    color: var(--dark-gray);
+    letter-spacing: 2px;
+}

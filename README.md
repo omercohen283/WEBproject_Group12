@@ -100,6 +100,8 @@ npm start
 | POST | `/register` | הרשמה (פתיחת רכב חדש או הצטרפות עם קוד) |
 | POST | `/login` | התחברות |
 | GET | `/drivers?userId=` | נהגי הרכב |
+| GET | `/car?userId=` | פרטי הרכב (קוד הרכב מוצג רק לבעלים) |
+| PUT | `/car` | עדכון פרטי הרכב (רק בעל הרכב) |
 | GET | `/expenses?userId=` | הוצאות הרכב |
 | POST | `/expenses` | הוספת הוצאה |
 | PUT | `/expenses/:id` | עריכת הוצאה (רק מי שהוסיף אותה) |

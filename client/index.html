@@ -157,17 +157,9 @@
 
                 <ul id="drivers-list"></ul>
 
-                <button type="button" id="manage-drivers-button" class="secondary-button">
-                    ניהול נהגים
-                </button>
-
-                <form id="driver-form" class="dashboard-form" onsubmit="return false">
-                    <label for="driver-name-input">שם הנהג החדש</label>
-                    <input type="text" id="driver-name-input" name="driver-name">
-
-                    <button type="submit" id="add-driver-button" class="secondary-button">הוספת נהג</button>
-                    <p id="driver-message" class="form-message"></p>
-                </form>
+                <p id="car-code-line" class="car-code-line" style="display: none;">
+                    קוד הרכב להצטרפות נהגים חדשים: <strong id="car-code"></strong>
+                </p>
             </section>
 
             <section class="expenses-card">

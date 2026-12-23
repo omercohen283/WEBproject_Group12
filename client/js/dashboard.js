@@ -6,6 +6,10 @@ function escapeHtml(text) {
     return helper.innerHTML;
 }
 
+// פרטי הרכב והנהגים, כפי שהגיעו מהשרת
+let car = null;
+let drivers = [];
+
 function getMakeModel(vehicle) {
     return (vehicle.make + " " + vehicle.model).trim();
 }
@@ -19,31 +23,46 @@ function showUserName() {
     }
 }
 
+// טעינת פרטי הרכב והנהגים מהשרת, ואז הצגתם
+function loadCarAndDrivers() {
+    callServer("GET", "/car?userId=" + loggedInUser.id, null, function (ok, data) {
+        if (!ok) {
+            return;
+        }
+        car = data;
+
+        callServer("GET", "/drivers?userId=" + loggedInUser.id, null, function (ok, data) {
+            if (!ok) {
+                return;
+            }
+            drivers = data;
+
+            showCarDetails();
+            showDrivers();
+            applyOwnerRules();
+            showReminders();
+            lucide.createIcons();
+        });
+    });
+}
+
 // הצגת הנתונים בכרטיסיות של דף הבית
 function showCarDetails() {
-    const vehicle = myCarData.getVehicle();
-
-    document.getElementById("car-make-model").innerHTML = escapeHtml(getMakeModel(vehicle));
-    document.getElementById("car-year").innerHTML = escapeHtml(vehicle.year);
-    document.getElementById("car-color").innerHTML = escapeHtml(vehicle.color);
-
-    const owner = myCarData.getOwner();
-    if (owner != null) {
-        document.getElementById("car-owner").innerHTML = escapeHtml(owner.name);
-    }
-    document.getElementById("car-number").innerHTML = escapeHtml(vehicle.licenseNumber);
-    document.getElementById("car-kilometers").innerHTML = escapeHtml(vehicle.currentMileage) + " ק\"מ";
+    document.getElementById("car-make-model").innerHTML = escapeHtml(getMakeModel(car));
+    document.getElementById("car-year").innerHTML = escapeHtml(car.year);
+    document.getElementById("car-color").innerHTML = escapeHtml(car.color);
+    document.getElementById("car-owner").innerHTML = escapeHtml(car.ownerName || "");
+    document.getElementById("car-number").innerHTML = escapeHtml(car.licenseNumber);
+    document.getElementById("car-kilometers").innerHTML = escapeHtml(String(car.currentMileage)) + " ק\"מ";
 }
 
 function showDrivers() {
     let listContent = "";
 
-    const owner = myCarData.getOwner();
-
-    for (let driver of myCarData.getDrivers()) {
+    for (let driver of drivers) {
         let ownerText = "";
-        if (owner != null && driver.id == owner.id) {
-            ownerText = " (בעלת הרכב)";
+        if (driver.isOwner == 1) {
+            ownerText = " (בעל הרכב)";
         }
         listContent += "<li><i data-lucide='user-round'></i>" + escapeHtml(driver.name) + ownerText + "</li>";
     }
@@ -51,7 +70,6 @@ function showDrivers() {
     document.getElementById("drivers-list").innerHTML = listContent;
 }
 
-// סיכום ההוצאות של החודש, לפי ההוצאות שהגיעו מהשרת
 function showExpenses() {
     callServer("GET", "/expenses?userId=" + loggedInUser.id, null, function (ok, expenses) {
         if (ok) {
@@ -151,7 +169,7 @@ function getTimeLeftText(item) {
             return "";
         }
 
-        const kilometersLeft = Number(item.kilometer) - Number(myCarData.getVehicle().currentMileage);
+        const kilometersLeft = Number(item.kilometer) - Number(car.currentMileage);
 
         if (kilometersLeft > 0) {
             return "עוד " + kilometersLeft + " ק\"מ";
@@ -238,18 +256,16 @@ function toggleElement(elementId) {
 
 // עריכת פרטי הרכב
 function openVehicleForm() {
-    const vehicle = myCarData.getVehicle();
-
-    document.getElementById("make-model-input").value = getMakeModel(vehicle);
-    document.getElementById("year-input").value = vehicle.year;
-    document.getElementById("number-input").value = vehicle.licenseNumber;
-    document.getElementById("kilometers-input").value = vehicle.currentMileage;
+    document.getElementById("make-model-input").value = getMakeModel(car);
+    document.getElementById("year-input").value = car.year;
+    document.getElementById("number-input").value = car.licenseNumber;
+    document.getElementById("kilometers-input").value = car.currentMileage;
     document.getElementById("vehicle-message").innerHTML = "";
 
     toggleElement("vehicle-form");
 }
 
-// שמירת פרטי הרכב מהטופס (רק בעל הרכב)
+// שליחת פרטי הרכב לשרת (השרת בודק שהמשתמש הוא בעל הרכב ושהפרטים תקינים)
 function saveVehicle() {
     const makeModel = document.getElementById("make-model-input").value;
     const year = document.getElementById("year-input").value;
@@ -271,76 +287,45 @@ function saveVehicle() {
         model = makeModel.slice(spaceIndex + 1).trim();
     }
 
-    const result = myCarData.saveVehicle({
+    const body = {
+        userId: loggedInUser.id,
         make: make,
         model: model,
         year: year,
+        color: car.color,
         licenseNumber: number,
-        currentMileage: kilometers,
-        color: myCarData.getVehicle().color
+        currentMileage: kilometers
+    };
+
+    callServer("PUT", "/car", body, function (ok, data) {
+        if (!ok) {
+            message.setAttribute("class", "form-message negative");
+            message.innerHTML = escapeHtml(data.error);
+            return;
+        }
+
+        message.setAttribute("class", "form-message positive");
+        message.innerHTML = "פרטי הרכב עודכנו בהצלחה";
+        loadCarAndDrivers();
     });
-
-    if (!result.ok) {
-        message.setAttribute("class", "form-message negative");
-        message.innerHTML = escapeHtml(result.error);
-        return;
-    }
-
-    showCarDetails();
-    showReminders();
-
-    message.setAttribute("class", "form-message positive");
-    message.innerHTML = "פרטי הרכב עודכנו בהצלחה";
 }
 
-// ניהול נהגים
-function openDriverForm() {
-    document.getElementById("driver-message").innerHTML = "";
-    toggleElement("driver-form");
-}
-
-// הוספת נהג חדש לרכב (רק בעל הרכב)
-function addDriver() {
-    const input = document.getElementById("driver-name-input");
-    const message = document.getElementById("driver-message");
-
-    const result = myCarData.addDriver(input.value);
-
-    if (!result.ok) {
-        message.setAttribute("class", "form-message negative");
-        message.innerHTML = escapeHtml(result.error);
-        return;
-    }
-
-    showDrivers();
-    showBalances();
-    lucide.createIcons();
-
-    input.value = "";
-    message.setAttribute("class", "form-message positive");
-    message.innerHTML = "הנהג נוסף בהצלחה";
-}
-
-// רק בעל הרכב רואה את כפתורי העריכה והניהול
+// רק בעל הרכב רואה את כפתור העריכה ואת קוד הרכב (שבעזרתו נהגים חדשים מצטרפים)
 function applyOwnerRules() {
     let display = "none";
-    if (myCarData.isCurrentDriverOwner()) {
+    if (car.ownerId == loggedInUser.id) {
         display = "inline-block";
+        document.getElementById("car-code").innerHTML = escapeHtml(car.code);
     }
     document.getElementById("edit-vehicle-button").style.display = display;
-    document.getElementById("manage-drivers-button").style.display = display;
+    document.getElementById("car-code-line").style.display = display;
 }
 
 document.getElementById("edit-vehicle-button").addEventListener("click", openVehicleForm);
 document.getElementById("save-vehicle-button").addEventListener("click", saveVehicle);
-document.getElementById("manage-drivers-button").addEventListener("click", openDriverForm);
-document.getElementById("add-driver-button").addEventListener("click", addDriver);
 
 showUserName();
-applyOwnerRules();
-showCarDetails();
-showDrivers();
+loadCarAndDrivers();
 showExpenses();
 showBalances();
-showReminders();
 lucide.createIcons();
