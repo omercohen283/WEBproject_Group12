@@ -1,5 +1,6 @@
 // page-helpers.js - פונקציות עזר שמשותפות לדף התחזוקה ולדף תיק הרכב
 
+// קיצור ל-document.getElementById
 function getElement(id) {
     return document.getElementById(id);
 }
@@ -7,42 +8,58 @@ function getElement(id) {
 // ערך של שדה בטופס בלי רווחים בקצוות
 function valueFrom(form, name) {
     const field = form.elements.namedItem(name);
-    return field ? field.value.trim() : "";
+    if (field == null) {
+        return "";
+    }
+    return field.value.trim();
 }
 
-// פונקציות עזר לתאריכים ולסכומים
+// מספר עם שתי ספרות (5 הופך ל-"05")
+function twoDigits(number) {
+    if (number < 10) {
+        return "0" + number;
+    }
+    return "" + number;
+}
+
+// תאריך מהשרת (2026-03-15) בתצוגה 15/03/2026, כמו בשאר האתר
 function formatDate(value) {
     if (!value) {
         return "לא צוין";
     }
 
-    const date = new Date(`${value}T00:00:00`);
-    return Number.isNaN(date.getTime())
-        ? value
-        : new Intl.DateTimeFormat("he-IL").format(date);
+    const parts = value.split("-");
+    if (parts.length != 3) {
+        return value;
+    }
+    return parts[2] + "/" + parts[1] + "/" + parts[0];
 }
 
+// סכום בשקלים בתצוגה 150.00 ₪
 function formatCurrency(value) {
-    return new Intl.NumberFormat("he-IL", {
-        style: "currency",
-        currency: "ILS"
-    }).format(Number(value) || 0);
+    const number = Number(value) || 0;
+    return number.toFixed(2) + " ₪";
 }
 
+// תאריך בפורמט של שדה תאריך: 2026-03-15
 function localDateValue(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
+    return date.getFullYear() + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
 }
 
+// האם התאריך אחרי היום (טקסטים בפורמט 2026-03-15 אפשר להשוות ישירות)
 function isFutureDate(value) {
-    return Boolean(value) && value > localDateValue(new Date());
+    if (!value) {
+        return false;
+    }
+    return value > localDateValue(new Date());
 }
 
 // האם התאריך כבר עבר (היום עצמו לא נחשב כעבר)
 function isPastDate(value) {
-    return Boolean(value) && value < localDateValue(new Date());
+    if (!value) {
+        return false;
+    }
+    return value < localDateValue(new Date());
 }
 
 // מגבילה שדה תאריך לתאריכים עתידיים בלבד
@@ -56,58 +73,70 @@ function configureFutureDateInput(input, required) {
     input.min = localDateValue(tomorrow);
     input.required = required;
 
-    const validate = () => {
+    // הודעת שגיאה של הדפדפן אם נבחר תאריך שאינו עתידי
+    function validate() {
         if (!input.value && !required) {
             input.setCustomValidity("");
             return;
         }
-        input.setCustomValidity(
-            isFutureDate(input.value)
-                ? ""
-                : "יש לבחור תאריך עתידי."
-        );
-    };
+        if (isFutureDate(input.value)) {
+            input.setCustomValidity("");
+        } else {
+            input.setCustomValidity("יש לבחור תאריך עתידי.");
+        }
+    }
 
     input.addEventListener("input", validate);
     input.addEventListener("change", validate);
     validate();
 }
 
+// מציירת מחדש את האייקונים (ספריית lucide) אחרי שהוספנו אלמנטים לדף
 function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
+    if (window.lucide && window.lucide.createIcons) {
         window.lucide.createIcons();
     }
 }
 
-// מוסיפה כפתור מחיקה לשורה
+// מוסיפה כפתור מחיקה לשורה ומחזירה אותו, כדי לחבר אליו את פעולת המחיקה
 function addDeleteButton(parent, action, label) {
     const button = document.createElement("button");
     button.type = "button";
-    button.dataset.action = action;
+    button.setAttribute("data-action", action);
     button.setAttribute("aria-label", label);
     const icon = document.createElement("i");
-    icon.dataset.lucide = "trash-2";
-    button.append(icon, document.createTextNode(" מחיקה"));
-    parent.append(button);
+    icon.setAttribute("data-lucide", "trash-2");
+    button.appendChild(icon);
+    button.appendChild(document.createTextNode(" מחיקה"));
+    parent.appendChild(button);
+    return button;
 }
 
 // הודעת מצב בתחתית הדף (בדף התחזוקה או בדף תיק הרכב)
 function showMessage(message) {
-    const status = getElement("maintenance-message") || getElement("passport-message");
+    let status = getElement("maintenance-message");
+    if (status == null) {
+        status = getElement("passport-message");
+    }
 
-    if (status) {
+    if (status != null) {
         status.textContent = message;
     }
 }
 
-// כפתור סגירה של טפסים שנפתחים בתוך details
-document.addEventListener("click", (event) => {
-    const closeButton = event.target.closest("[data-action='close-details']");
-    if (!closeButton) {
-        return;
+// כפתורי סגירה (X) של טפסים שנפתחים בתוך details: כל כפתור סוגר את ה-details שהוא נמצא בתוכו
+function installCloseButtons(parent) {
+    const buttons = parent.querySelectorAll("[data-action='close-details']");
+    for (const button of buttons) {
+        button.addEventListener("click", function () {
+            // עולים מהכפתור למעלה עד שמגיעים לתגית details
+            let element = button.parentNode;
+            while (element != null && element.tagName != "DETAILS") {
+                element = element.parentNode;
+            }
+            if (element != null) {
+                element.open = false;
+            }
+        });
     }
-    const details = closeButton.closest("details");
-    if (details) {
-        details.open = false;
-    }
-});
+}
