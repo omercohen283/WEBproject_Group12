@@ -66,6 +66,9 @@ function addNote(req, res) {
 function updateNote(req, res) {
   const body = req.body || {};
   const noteId = readId(req.params.id);
+  if (noteId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, body.userId, (userId, carId) => {
     const problem = checkContent(body.content);
@@ -86,6 +89,9 @@ function updateNote(req, res) {
 // DELETE /notes/:id?userId=1
 function deleteNote(req, res) {
   const noteId = readId(req.params.id);
+  if (noteId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, req.query.userId, (userId, carId) => {
     sql.execute('DELETE FROM notes WHERE id = ? AND car_id = ?', [noteId, carId], (err, result) => {

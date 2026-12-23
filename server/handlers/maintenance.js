@@ -90,6 +90,9 @@ function addReminder(req, res) {
 function updateReminder(req, res) {
   const body = req.body || {};
   const reminderId = readId(req.params.id);
+  if (reminderId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, body.userId, (userId, carId) => {
     if (!isEmpty(body.date) && (!isRealDate(body.date) || body.date <= todayText())) {
@@ -118,6 +121,9 @@ function updateReminder(req, res) {
 // DELETE /reminders/:id?userId=1
 function deleteReminder(req, res) {
   const reminderId = readId(req.params.id);
+  if (reminderId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, req.query.userId, (userId, carId) => {
     sql.execute('DELETE FROM reminders WHERE id = ? AND car_id = ?', [reminderId, carId], (err, result) => {
@@ -200,6 +206,9 @@ function addTreatment(req, res) {
 function updateTreatment(req, res) {
   const body = req.body || {};
   const treatmentId = readId(req.params.id);
+  if (treatmentId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, body.userId, (userId, carId) => {
     if (!isEmpty(body.plannedDate) && (!isRealDate(body.plannedDate) || body.plannedDate <= todayText())) {
@@ -227,6 +236,9 @@ function updateTreatment(req, res) {
 function completeTreatment(req, res) {
   const body = req.body || {};
   const treatmentId = readId(req.params.id);
+  if (treatmentId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, body.userId, (userId, carId) => {
     if (!isRealDate(body.completionDate) || body.completionDate > todayText()) {
@@ -256,6 +268,9 @@ function completeTreatment(req, res) {
 // DELETE /treatments/:id?userId=1 - מחיקת טיפול (מתוכנן או שבוצע)
 function deleteTreatment(req, res) {
   const treatmentId = readId(req.params.id);
+  if (treatmentId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, req.query.userId, (userId, carId) => {
     sql.execute('DELETE FROM treatments WHERE id = ? AND car_id = ?', [treatmentId, carId], (err, result) => {

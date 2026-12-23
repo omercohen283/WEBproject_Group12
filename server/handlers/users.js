@@ -12,6 +12,10 @@ function saveDriver(res, name, email, password, carId, isOwner, carCode) {
     'INSERT INTO users (name, email, password, car_id, is_owner) VALUES (?, ?, ?, ?, ?)',
     [name, email, password, carId, isOwner],
     (err, result) => {
+      // שני נרשמים עם אותו שם או מייל באותו רגע: ה-UNIQUE במסד עוצר את השני
+      if (err && err.code === 'ER_DUP_ENTRY') {
+        return res.status(409).json({ error: 'שם המשתמש או המייל כבר תפוסים.' });
+      }
       if (err) return serverError(res, err);
       res.status(201).json({
         id: result.insertId,

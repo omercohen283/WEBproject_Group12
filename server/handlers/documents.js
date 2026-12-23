@@ -73,6 +73,9 @@ function addDocument(req, res) {
 // DELETE /documents/:id?userId=1
 function deleteDocument(req, res) {
   const documentId = readId(req.params.id);
+  if (documentId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, req.query.userId, (userId, carId) => {
     sql.execute('DELETE FROM documents WHERE id = ? AND car_id = ?', [documentId, carId], (err, result) => {

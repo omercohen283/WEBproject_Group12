@@ -6,6 +6,7 @@ const car = require('./handlers/car.js');
 const maintenance = require('./handlers/maintenance.js');
 const notes = require('./handlers/notes.js');
 const documents = require('./handlers/documents.js');
+const { serverError } = require('./handlers/helpers.js');
 const app = express();
 const port = 3000;
 
@@ -57,6 +58,23 @@ app.delete('/notes/:id', notes.deleteNote);
 app.get('/documents', documents.getDocuments);
 app.post('/documents', documents.addDocument);
 app.delete('/documents/:id', documents.deleteDocument);
+
+// route שלא קיים: תשובה ב-JSON ולא דף HTML
+app.use((req, res) => {
+  res.status(404).json({ error: 'הכתובת המבוקשת לא נמצאה.' });
+});
+
+// טיפול בשגיאות (4 פרמטרים = error middleware של Express)
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'גוף הבקשה אינו JSON תקין.' });
+  }
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'גוף הבקשה גדול מדי.' });
+  }
+  // 500 עם הודעה כללית, הפרטים רק בטרמינל
+  serverError(res, err);
+});
 
 app.listen(port, () => {
   console.log('Listening on port ' + port);

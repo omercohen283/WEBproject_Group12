@@ -40,11 +40,17 @@ function checkExpense(body, driverIds) {
   let total = 0;
   let count = 0;
   let onlyDriver = 0;
+  const seen = [];
   for (const driverId in body.shares) {
     const share = body.shares[driverId];
     if (!driverIds.includes(Number(driverId)) || !Number.isInteger(share) || share <= 0) {
       return 'החלוקה כוללת משתתף או סכום לא תקינים.';
     }
+    // "1" ו-"01" הם אותו נהג
+    if (seen.includes(Number(driverId))) {
+      return 'החלוקה כוללת את אותו נהג יותר מפעם אחת.';
+    }
+    seen.push(Number(driverId));
     total += share;
     count++;
     onlyDriver = Number(driverId);
@@ -67,13 +73,59 @@ function readId(text) {
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-// שמירת החלוקה: שורה לכל משתתף, בשאילתה אחת
-function saveShares(expenseId, shares, done) {
+// שמירת החלוקה: שורה לכל משתתף, בשאילתה אחת.
+// db הוא ה-pool, או החיבור של טרנזקציה
+function saveShares(db, expenseId, shares, done) {
   const rows = [];
   for (const driverId in shares) {
     rows.push([expenseId, Number(driverId), shares[driverId]]);
   }
-  sql.query('INSERT INTO expense_shares (expense_id, user_id, cents) VALUES ?', [rows], done);
+  db.query('INSERT INTO expense_shares (expense_id, user_id, cents) VALUES ?', [rows], done);
+}
+
+// עדכון הוצאה והחלפת החלוקה בטרנזקציה אחת:
+// אם שלב כלשהו נכשל, rollback מחזיר את ההוצאה והחלוקה הישנות
+function replaceExpense(expenseId, body, done) {
+  sql.getConnection((err, conn) => {
+    if (err) return done(err);
+
+    // ביטול כל מה שנעשה בטרנזקציה ושחרור החיבור
+    function fail(err) {
+      conn.rollback(() => {
+        conn.release();
+        done(err);
+      });
+    }
+
+    conn.beginTransaction((err) => {
+      if (err) {
+        conn.release();
+        return done(err);
+      }
+
+      conn.execute(
+        'UPDATE expenses SET name = ?, category = ?, date = ?, cents = ?, description = ?, payer_id = ? WHERE id = ?',
+        [body.name.trim(), body.category, body.date, body.cents, (body.description || '').trim(), Number(body.payer), expenseId],
+        (err) => {
+          if (err) return fail(err);
+
+          conn.execute('DELETE FROM expense_shares WHERE expense_id = ?', [expenseId], (err) => {
+            if (err) return fail(err);
+
+            saveShares(conn, expenseId, body.shares, (err) => {
+              if (err) return fail(err);
+
+              conn.commit((err) => {
+                if (err) return fail(err);
+                conn.release();
+                done(null);
+              });
+            });
+          });
+        }
+      );
+    });
+  });
 }
 
 // הנהגים של הרכב, כדי לוודא שהמשלם והמשתתפים שייכים לאותו רכב
@@ -144,7 +196,7 @@ function addExpense(req, res) {
         (err, result) => {
           if (err) return serverError(res, err);
 
-          saveShares(result.insertId, body.shares, (err) => {
+          saveShares(sql, result.insertId, body.shares, (err) => {
             if (err) {
               // אם החלוקה נכשלה לא משאירים הוצאה בלי חלוקה
               sql.execute('DELETE FROM expenses WHERE id = ?', [result.insertId], () => {});
@@ -162,6 +214,9 @@ function addExpense(req, res) {
 function updateExpense(req, res) {
   const body = req.body || {};
   const expenseId = readId(req.params.id);
+  if (expenseId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, body.userId, (userId, carId) => {
     sql.execute('SELECT created_by FROM expenses WHERE id = ? AND car_id = ?', [expenseId, carId], (err, rows) => {
@@ -179,23 +234,11 @@ function updateExpense(req, res) {
           return res.status(400).json({ error: problem });
         }
 
-        sql.execute(
-          'UPDATE expenses SET name = ?, category = ?, date = ?, cents = ?, description = ?, payer_id = ? WHERE id = ?',
-          [body.name.trim(), body.category, body.date, body.cents, (body.description || '').trim(), Number(body.payer), expenseId],
-          (err) => {
-            if (err) return serverError(res, err);
-
-            // מחליפים את החלוקה הישנה בחדשה
-            sql.execute('DELETE FROM expense_shares WHERE expense_id = ?', [expenseId], (err) => {
-              if (err) return serverError(res, err);
-
-              saveShares(expenseId, body.shares, (err) => {
-                if (err) return serverError(res, err);
-                res.json({ id: expenseId });
-              });
-            });
-          }
-        );
+        // מעדכנים את ההוצאה ומחליפים את החלוקה הישנה בחדשה, הכול או כלום
+        replaceExpense(expenseId, body, (err) => {
+          if (err) return serverError(res, err);
+          res.json({ id: expenseId });
+        });
       });
     });
   });
@@ -204,6 +247,9 @@ function updateExpense(req, res) {
 // DELETE /expenses/:id?userId=1 - מחיקת הוצאה. רק מי שהוסיף אותה יכול למחוק
 function deleteExpense(req, res) {
   const expenseId = readId(req.params.id);
+  if (expenseId === 0) {
+    return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
+  }
 
   withDriver(res, req.query.userId, (userId, carId) => {
     sql.execute('SELECT created_by FROM expenses WHERE id = ? AND car_id = ?', [expenseId, carId], (err, rows) => {
