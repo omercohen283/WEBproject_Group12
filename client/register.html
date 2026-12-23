@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyCar - הרשמה</title>
+    <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="css/site.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <main class="login-page">
+        <form id="register-form" class="login-card" aria-labelledby="register-title">
+            <div class="logo-icon" aria-hidden="true">
+                <i data-lucide="car-front"></i>
+            </div>
+            <h1 id="register-title">MyCar</h1>
+            <p>הרשמה</p>
+
+            <label for="username">שם משתמש</label>
+            <input type="text" id="username" autocomplete="username" required>
+
+            <label for="password">סיסמה</label>
+            <input type="password" id="password" autocomplete="new-password" minlength="4" required>
+
+            <label for="car-code">קוד רכב (רק אם מצטרפים לרכב קיים)</label>
+            <input type="text" id="car-code" autocomplete="off">
+
+            <p id="register-message" class="form-message" role="alert"></p>
+
+            <button type="submit">הרשמה</button>
+            <p class="form-link">כבר יש לך חשבון? <a href="login.html">התחברות</a></p>
+        </form>
+
+        <section id="register-done" class="login-card" aria-live="polite" style="display: none;">
+            <h1>נרשמת בהצלחה</h1>
+            <p>קוד הרכב שלך: <strong id="new-car-code"></strong></p>
+            <p>אפשר לתת אותו לנהגים נוספים כדי שיצטרפו לרכב.</p>
+            <a class="login-button-link" href="index.html">המשך לאתר</a>
+        </section>
+    </main>
+
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+    <script src="js/mycar-data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/register.js"></script>
+</body>
+</html>

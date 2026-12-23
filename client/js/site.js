@@ -30,6 +30,8 @@ function changeUser() {
 }
 
 function logout() {
+    // מוחקים את הנהג שהתחבר (נשמר בדפדפן בזמן ההתחברות)
+    localStorage.removeItem("mycar-user");
     window.location.href = "login.html";
 }
 

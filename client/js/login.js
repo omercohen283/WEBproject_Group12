@@ -1,10 +1,18 @@
-const usernameInput = document.getElementById("username");
-// בשלב זה ההתחברות מדומה, שם המשתמש נלקח מהנהג הנוכחי
-usernameInput.value = myCarData.getCurrentDriver().name;
+const loginForm = document.getElementById("login-form");
+const loginMessage = document.getElementById("login-message");
 
-document.getElementById("login-form").addEventListener("submit", function (event) {
+loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    window.location.href = "index.html";
+
+    const body = {
+        name: document.getElementById("username").value,
+        password: document.getElementById("password").value
+    };
+
+    // התחברות מוצלחת מעבירה לדף הבית
+    sendToServer("/login", body, loginMessage, function () {
+        window.location.href = "index.html";
+    });
 });
 
 lucide.createIcons();

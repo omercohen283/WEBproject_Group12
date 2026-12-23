@@ -73,3 +73,29 @@
 .login-card button:focus-visible {
     box-shadow: var(--card-shadow-hover);
 }
+
+/* הודעת שגיאה מהשרת וקישור בין דף ההרשמה להתחברות */
+.login-card .form-message {
+    min-height: 20px;
+    margin: 4px 0 0;
+    color: var(--red);
+    font-weight: 500;
+}
+
+.login-card .form-link {
+    margin: 12px 0 0;
+}
+
+.login-card .form-link a,
+.login-button-link {
+    color: var(--dark-gray);
+    font-weight: 700;
+}
+
+.login-button-link {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 30px;
+    background: var(--primary-yellow);
+    text-decoration: none;
+}
