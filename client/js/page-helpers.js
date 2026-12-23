@@ -40,6 +40,11 @@ function isFutureDate(value) {
     return Boolean(value) && value > localDateValue(new Date());
 }
 
+// האם התאריך כבר עבר (היום עצמו לא נחשב כעבר)
+function isPastDate(value) {
+    return Boolean(value) && value < localDateValue(new Date());
+}
+
 // מגבילה שדה תאריך לתאריכים עתידיים בלבד
 function configureFutureDateInput(input, required) {
     if (!input) {

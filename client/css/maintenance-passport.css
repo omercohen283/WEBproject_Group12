@@ -611,3 +611,13 @@ button[data-action^="delete"] svg {
         overflow-x: auto;
     }
 }
+
+/* תווית ליד תאריך שכבר עבר */
+.overdue-tag {
+    padding: 2px 10px;
+    border-radius: 12px;
+    background-color: var(--light-red);
+    color: var(--red);
+    font-size: 0.85rem;
+    font-weight: 700;
+}

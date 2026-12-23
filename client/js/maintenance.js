@@ -57,6 +57,16 @@
         });
     }
 
+    // מוסיפה ליד התאריך את הכיתוב "המועד עבר", אם התאריך כבר עבר
+    function markIfPast(dateElement, dateValue) {
+        if (isPastDate(dateValue)) {
+            const tag = document.createElement("span");
+            tag.className = "overdue-tag";
+            tag.textContent = "המועד עבר";
+            dateElement.parentElement.append(" ", tag);
+        }
+    }
+
     // שם הרשומה, להצגה בחלונית אישור המחיקה
     function recordTitle(list, id) {
         const record = list.find((entry) => entry.id == id);
@@ -99,6 +109,7 @@
             const date = item.querySelector("[data-reminder-date]");
             date.textContent = formatDate(reminder.date);
             date.dateTime = reminder.date || "";
+            markIfPast(date, reminder.date);
 
             const kilometer = item.querySelector("[data-reminder-kilometer]");
             kilometer.textContent = reminder.kilometer || "לא צוין";
@@ -147,6 +158,7 @@
             const date = item.querySelector("[data-planned-date]");
             date.textContent = formatDate(treatment.plannedDate);
             date.dateTime = treatment.plannedDate || "";
+            markIfPast(date, treatment.plannedDate);
 
             item.querySelector("[data-planned-kilometer]").textContent =
                 treatment.plannedKilometer || "לא צוין";
