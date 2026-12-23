@@ -66,3 +66,25 @@ CREATE TABLE IF NOT EXISTS treatments (
   completion_kilometer INT NULL,
   cost_cents INT NULL
 );
+
+-- הערה על הרכב. התאריך הוא היום שבו נכתבה
+CREATE TABLE IF NOT EXISTS notes (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  car_id INT NOT NULL,
+  content VARCHAR(500) NOT NULL,
+  related_item VARCHAR(100) NOT NULL DEFAULT '',
+  date VARCHAR(10) NOT NULL
+);
+
+-- מסמך של הרכב. נשמרים רק פרטי המסמך, לא הקובץ עצמו.
+-- url מלא רק במסמכי ההדגמה (תמונות שנמצאות בתיקיית images)
+CREATE TABLE IF NOT EXISTS documents (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  car_id INT NOT NULL,
+  name VARCHAR(200) NOT NULL,
+  type VARCHAR(20) NOT NULL,
+  date VARCHAR(10) NOT NULL DEFAULT '',
+  note VARCHAR(300) NOT NULL DEFAULT '',
+  is_image TINYINT NOT NULL DEFAULT 0,
+  url VARCHAR(300) NOT NULL DEFAULT ''
+);

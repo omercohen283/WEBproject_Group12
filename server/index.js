@@ -4,6 +4,8 @@ const users = require('./handlers/users.js');
 const expenses = require('./handlers/expenses.js');
 const car = require('./handlers/car.js');
 const maintenance = require('./handlers/maintenance.js');
+const notes = require('./handlers/notes.js');
+const documents = require('./handlers/documents.js');
 const app = express();
 const port = 3000;
 
@@ -46,6 +48,15 @@ app.post('/treatments', maintenance.addTreatment);
 app.put('/treatments/:id', maintenance.updateTreatment);
 app.put('/treatments/:id/complete', maintenance.completeTreatment);
 app.delete('/treatments/:id', maintenance.deleteTreatment);
+
+// תיק הרכב: הערות ומסמכים
+app.get('/notes', notes.getNotes);
+app.post('/notes', notes.addNote);
+app.put('/notes/:id', notes.updateNote);
+app.delete('/notes/:id', notes.deleteNote);
+app.get('/documents', documents.getDocuments);
+app.post('/documents', documents.addDocument);
+app.delete('/documents/:id', documents.deleteDocument);
 
 app.listen(port, () => {
   console.log('Listening on port ' + port);

@@ -34,3 +34,16 @@ INSERT INTO treatments (car_id, name, status, planned_date, planned_kilometer, c
 VALUES (1, 'החלפת רפידות בלם', 'planned', '2027-03-15', 110000, '', NULL, NULL),
        (1, 'טיפול תקופתי', 'completed', DATE_FORMAT(CURDATE(), '%Y-%m-04'), NULL, DATE_FORMAT(CURDATE(), '%Y-%m-04'), 98000, 157000),
        (1, 'החלפת מצבר', 'completed', '2026-05-12', NULL, '2026-05-12', 91500, 250000);
+
+INSERT INTO notes (car_id, content, related_item, date)
+VALUES (1, 'חידוש רישיון פלסטיק למיקה בתאריך 25.12.2026', 'רישיון נהיגה - מיקה', DATE_FORMAT(CURDATE(), '%Y-%m-05'));
+
+INSERT INTO documents (car_id, name, type, date, note, is_image, url)
+VALUES (1, 'insurance-2025-2026.png', 'insurance', '2025-08-08', 'ביטוח רכב 2025-2026', 1, 'images/documents/insurance-2025-2026.png'),
+       (1, 'test-2025.png', 'test', '2025-02-09', 'אישור טסט שנתי 2025', 1, 'images/documents/test-2025.png'),
+       (1, 'receipt-mirror-repair.png', 'repair', DATE_FORMAT(CURDATE(), '%Y-%m-02'), 'קבלה - תיקון מראה (₪450)', 1, 'images/documents/receipt-mirror-repair.png'),
+       (1, 'receipt-fuel.png', 'other', DATE_FORMAT(CURDATE(), '%Y-%m-01'), 'קבלה - דלק (₪300)', 1, 'images/documents/receipt-fuel.png'),
+       (1, 'receipt-service.png', 'treatment', DATE_FORMAT(CURDATE(), '%Y-%m-04'), 'קבלה - טיפול תקופתי (₪1570)', 1, 'images/documents/receipt-service.png'),
+       (1, 'license-omer.png', 'other', '2019-03-14', 'רישיון נהיגה - עומר', 1, 'images/licenses/license-omer.png'),
+       (1, 'license-mika.png', 'other', '2020-12-25', 'רישיון נהיגה - מיקה (תוקף עד 25.12.2026)', 1, 'images/licenses/license-mika.png'),
+       (1, 'license-talia.png', 'other', '2021-06-02', 'רישיון נהיגה - טליה', 1, 'images/licenses/license-talia.png');

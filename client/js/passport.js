@@ -1,28 +1,18 @@
+// passport.js - דף תיק הרכב: פרטי הרכב, הערות, מסמכים והיסטוריית טיפולים. הנתונים נשמרים בשרת
 (() => {
     "use strict";
 
-    // קישורים זמניים לקבצים שהועלו (נעלמים ברענון)
-    const temporaryDocumentUrls = new Map();
-    // אם הקריאה נכשלה לא נשמור, כדי לא לדרוס נתונים
-    let storageWritable = true;
+    // מי שלא התחבר מועבר לדף ההתחברות
+    const user = requireLogin();
 
-    // מבנה ריק של נתוני התחזוקה
-    function emptyData() {
-        return {
-            reminders: [],
-            plannedTreatments: [],
-            completedTreatments: [],
-            vehicle: {
-                make: "",
-                model: "",
-                year: "",
-                licenseNumber: "",
-                currentMileage: ""
-            },
-            notes: [],
-            documents: []
-        };
-    }
+    // הנתונים כפי שהגיעו מהשרת
+    let car = null;
+    let notes = [];
+    let documents = [];
+    let completedTreatments = [];
+
+    // קישורים זמניים לקבצים שהועלו בביקור הנוכחי (הקובץ עצמו לא נשמר בשרת, ולכן נעלם ברענון)
+    const temporaryDocumentUrls = new Map();
 
     function isImageFileName(fileName) {
         return /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(fileName || "");
@@ -45,113 +35,6 @@
         return `${descriptionType} של ${documentTypeLabel(type)}`;
     }
 
-
-
-    // קריאה ושמירה של הנתונים
-    // מוודאת שכל השדות קיימים ובסוג הנכון גם אם הנתונים השמורים חסרים
-    function normalizeData(parsed) {
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new TypeError("נתוני התחזוקה השמורים אינם בפורמט תקין.");
-        }
-
-        const defaults = emptyData();
-        return {
-            reminders: Array.isArray(parsed.reminders) ? parsed.reminders : [],
-            plannedTreatments: Array.isArray(parsed.plannedTreatments)
-                ? parsed.plannedTreatments
-                : [],
-            completedTreatments: Array.isArray(parsed.completedTreatments)
-                ? parsed.completedTreatments
-                : [],
-            vehicle: parsed.vehicle && typeof parsed.vehicle === "object"
-                ? { ...defaults.vehicle, ...parsed.vehicle }
-                : defaults.vehicle,
-            notes: Array.isArray(parsed.notes) ? parsed.notes : [],
-            documents: Array.isArray(parsed.documents)
-                ? parsed.documents
-                    .filter((documentRecord) =>
-                        documentRecord && typeof documentRecord === "object"
-                    )
-                    .map((documentRecord) => {
-                        const name = documentRecord.name ||
-                            documentRecord.fileName ||
-                            "מסמך";
-                        return {
-                            id: documentRecord.id || createId(),
-                            name,
-                            type: documentRecord.type || "other",
-                            date: documentRecord.date || "",
-                            note: documentRecord.note || "",
-                            url: documentRecord.url || "",
-                            isImage: typeof documentRecord.isImage === "boolean"
-                                ? documentRecord.isImage
-                                : isImageFileName(name)
-                        };
-                    })
-                : []
-        };
-    }
-
-    function loadData() {
-        try {
-            return normalizeData(myCarData.readMaintenance());
-        } catch (error) {
-            storageWritable = false;
-            console.error("לא ניתן לקרוא את הנתונים השמורים.", error);
-            showMessage("לא ניתן לקרוא את הנתונים השמורים. הנתונים לא יוחלפו.");
-            return emptyData();
-        }
-    }
-
-    let data = loadData();
-
-    // העתק של הנתונים, כדי לא לשנות את המקור לפני שהשמירה הצליחה
-    function cloneData() {
-        return {
-            ...data,
-            reminders: data.reminders.map((item) => ({ ...item })),
-            plannedTreatments: data.plannedTreatments.map((item) => ({ ...item })),
-            completedTreatments: data.completedTreatments.map((item) => ({ ...item })),
-            vehicle: { ...data.vehicle },
-            notes: data.notes.map((item) => ({ ...item })),
-            documents: data.documents.map((item) => ({ ...item }))
-        };
-    }
-
-    // מעדכנת עותק, שומרת, ורק אם הצליח מחליפה את הנתונים
-    function commitData(update) {
-        if (!storageWritable) {
-            showMessage("השמירה חסומה כי לא ניתן לקרוא את הנתונים הקיימים.");
-            return false;
-        }
-
-        const nextData = cloneData();
-        update(nextData);
-
-        if (myCarData.writeMaintenance(nextData)) {
-            data = nextData;
-            return true;
-        }
-
-        console.error("לא ניתן לשמור את נתוני התחזוקה.", myCarData.lastError);
-        if (myCarData.lastError === "quota") {
-            showMessage("האחסון המקומי מלא. נסו להסיר מסמכים או לבחור קובץ קטן יותר.");
-        } else {
-            showMessage("שמירת הנתונים נכשלה. אפשר לנסות שוב.");
-        }
-        return false;
-    }
-
-    // מזהה ייחודי לכל רשומה
-    function createId() {
-        if (window.crypto && typeof window.crypto.randomUUID === "function") {
-            return window.crypto.randomUUID();
-        }
-        return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-    }
-
-
-
     function formatDocumentDate(value) {
         if (!value) {
             return "לא צוין";
@@ -167,64 +50,71 @@
             }).format(date);
     }
 
+    // טעינת פרטי הרכב, ההערות, המסמכים והיסטוריית הטיפולים. בסוף נקראת onLoaded
+    function loadData(onLoaded) {
+        callServer("GET", "/car?userId=" + user.id, null, (ok, data) => {
+            if (!ok) {
+                showMessage(data.error);
+                return;
+            }
+            car = data;
 
+            callServer("GET", "/notes?userId=" + user.id, null, (ok, data) => {
+                if (!ok) {
+                    showMessage(data.error);
+                    return;
+                }
+                notes = data;
 
+                callServer("GET", "/documents?userId=" + user.id, null, (ok, data) => {
+                    if (!ok) {
+                        showMessage(data.error);
+                        return;
+                    }
+                    documents = data;
 
-
-
-
-    // מחיקה עם חלונית אישור
-    function recordTitle(collectionName, id) {
-        const record = data[collectionName].find((entry) => entry.id === id);
-        if (!record) {
-            return "";
-        }
-        if (collectionName === "reminders") {
-            return record.type || "תזכורת";
-        }
-        if (collectionName === "notes") {
-            return record.content || "הערה";
-        }
-        if (collectionName === "documents") {
-            return record.note || record.name || "מסמך";
-        }
-        return record.name || record.type || "טיפול";
-    }
-
-    function confirmDelete(collectionName, id, kind, onConfirm) {
-        askToDelete(kind, recordTitle(collectionName, id), onConfirm);
-    }
-
-    // מוחקת רשומה לפי מזהה, מחזירה אם הצליחה
-    function removeById(collectionName, id) {
-        if (!id) {
-            return false;
-        }
-
-        const collection = data[collectionName];
-        if (!Array.isArray(collection)) {
-            return false;
-        }
-
-        const exists = collection.some((item) => item.id === id);
-        if (!exists) {
-            return false;
-        }
-
-        return commitData((nextData) => {
-            nextData[collectionName] = nextData[collectionName]
-                .filter((item) => item.id !== id);
+                    callServer("GET", "/treatments?userId=" + user.id, null, (ok, data) => {
+                        if (!ok) {
+                            showMessage(data.error);
+                            return;
+                        }
+                        completedTreatments = data.completed;
+                        onLoaded();
+                    });
+                });
+            });
         });
     }
 
+    // שליחת שינוי לשרת. אם הצליח - טוענים את הנתונים מחדש, מציגים אותם ומציגים הודעה
+    function sendChange(method, url, body, successMessage, onSaved) {
+        callServer(method, url, body, (ok, data) => {
+            if (!ok) {
+                showMessage(data.error);
+                return;
+            }
+            loadData(() => {
+                renderPassport();
+                showMessage(successMessage);
+                if (onSaved) {
+                    onSaved(data);
+                }
+            });
+        });
+    }
 
+    // מחיקה אחרי אישור בחלונית
+    function confirmDelete(title, kind, path, id, successMessage, onDeleted) {
+        askToDelete(kind, title, () => {
+            sendChange("DELETE", path + "/" + id + "?userId=" + user.id, null, successMessage, onDeleted);
+        });
+    }
 
-
-
-
-
-
-
+    // מזהה הרשומה שהכפתור נמצא בתוכה
+    function recordIdOf(element) {
+        const item = element.closest("[data-record-id]");
+        return item ? item.dataset.recordId : "";
+    }
 
     // ממלאת את טופס עריכת הרכב בנתונים הקיימים
     function fillVehicleForm() {
@@ -232,14 +122,25 @@
         if (!form) {
             return;
         }
-        form.elements.namedItem("make").value = data.vehicle.make || "";
-        form.elements.namedItem("model").value = data.vehicle.model || "";
-        form.elements.namedItem("year").value = data.vehicle.year || "";
-        form.elements.namedItem("color").value = data.vehicle.color || "";
-        form.elements.namedItem("licenseNumber").value =
-            data.vehicle.licenseNumber || "";
-        form.elements.namedItem("currentMileage").value =
-            data.vehicle.currentMileage || "";
+        form.elements.namedItem("make").value = car.make || "";
+        form.elements.namedItem("model").value = car.model || "";
+        form.elements.namedItem("year").value = car.year || "";
+        form.elements.namedItem("color").value = car.color || "";
+        form.elements.namedItem("licenseNumber").value = car.licenseNumber || "";
+        form.elements.namedItem("currentMileage").value = car.currentMileage;
+    }
+
+    // פרטי הרכב כפי שהם עכשיו, כדי לשלוח לשרת עם שינוי של שדה אחד
+    function currentVehicleBody() {
+        return {
+            userId: user.id,
+            make: car.make,
+            model: car.model,
+            year: car.year,
+            color: car.color,
+            licenseNumber: car.licenseNumber,
+            currentMileage: car.currentMileage
+        };
     }
 
     // מוסיפה שנים לרשימה הנגללת, מהשנה הנוכחית אחורה
@@ -272,28 +173,25 @@
         const owner = getElement("vehicle-owner");
 
         if (color) {
-            color.textContent = data.vehicle.color || "לא הוזן עדיין";
+            color.textContent = car.color || "לא הוזן עדיין";
         }
         if (owner) {
-            const ownerDriver = myCarData.getOwner();
-            owner.textContent = ownerDriver ? ownerDriver.name : "לא הוגדר";
+            owner.textContent = car.ownerName || "לא הוגדר";
         }
         if (makeModel) {
-            makeModel.textContent = data.vehicle.make || data.vehicle.model
-                ? `${data.vehicle.make || ""} ${data.vehicle.model || ""}`.trim()
+            makeModel.textContent = car.make || car.model
+                ? `${car.make || ""} ${car.model || ""}`.trim()
                 : "לא הוזן עדיין";
         }
         if (yearSelect) {
             populateVehicleYearOptions();
-            yearSelect.value = data.vehicle.year || "";
+            yearSelect.value = car.year || "";
         }
         if (license) {
-            license.textContent = data.vehicle.licenseNumber || "לא הוזן עדיין";
+            license.textContent = car.licenseNumber || "לא הוזן עדיין";
         }
         if (mileage) {
-            mileage.textContent = data.vehicle.currentMileage
-                ? `${data.vehicle.currentMileage} ק״מ`
-                : "לא הוזן עדיין";
+            mileage.textContent = `${car.currentMileage} ק״מ`;
         }
         refreshIcons();
     }
@@ -307,7 +205,7 @@
         }
 
         list.innerHTML = "";
-        if (data.notes.length === 0) {
+        if (notes.length === 0) {
             const emptyItem = document.createElement("li");
             emptyItem.id = "empty-notes-message";
             emptyItem.textContent = "עדיין לא נוספו הערות.";
@@ -316,7 +214,7 @@
             return;
         }
 
-        for (const note of data.notes) {
+        for (const note of notes) {
             const item = template.content.firstElementChild.cloneNode(true);
             item.dataset.recordId = note.id;
             item.querySelector("[data-note-content]").textContent = note.content;
@@ -329,7 +227,6 @@
 
             const editForm = item.querySelector(".note-edit-form");
             if (editForm) {
-                editForm.dataset.noteId = note.id;
                 editForm.elements.namedItem("noteContent").value = note.content;
             }
 
@@ -341,7 +238,7 @@
     }
 
     // טבלת הטיפולים שהושלמו בתיק הרכב
-    function renderTreatmentHistory(completedTreatments) {
+    function renderTreatmentHistory() {
         const list = getElement("passport-treatment-history");
         const template = getElement("passport-treatment-row-template");
         if (!list || !template) {
@@ -378,7 +275,7 @@
         refreshIcons();
     }
 
-    // טבלת המסמכים; אחרי רענון הקובץ עצמו לא זמין
+    // טבלת המסמכים. מסמך שהועלה עכשיו נפתח מהקישור הזמני, ומסמך הדגמה מהכתובת השמורה
     function renderDocuments() {
         const list = getElement("vehicle-documents-list");
         const template = getElement("vehicle-document-row-template");
@@ -397,13 +294,11 @@
             headerRow.append(heading);
         }
 
-        if (data.documents.length === 0) {
+        if (documents.length === 0) {
             const row = document.createElement("tr");
             row.id = "empty-documents-message";
             const cell = document.createElement("td");
-            cell.colSpan = headerRow && headerRow.querySelector("[data-action-column]")
-                ? 5
-                : 4;
+            cell.colSpan = 5;
             cell.textContent = "עדיין לא הועלו מסמכים.";
             row.append(cell);
             list.append(row);
@@ -411,7 +306,7 @@
             return;
         }
 
-        for (const documentRecord of data.documents) {
+        for (const documentRecord of documents) {
             const row = template.content.firstElementChild.cloneNode(true);
             row.dataset.recordId = documentRecord.id;
             row.querySelector("[data-document-type]").textContent =
@@ -422,19 +317,15 @@
             row.querySelector("[data-document-note]").textContent =
                 documentRecord.note || "—";
             const preview = temporaryDocumentUrls.get(documentRecord.id);
-            const description = documentDescription(
-                documentRecord.type,
-                documentRecord.isImage || isImageFileName(documentRecord.name)
-            );
+            const description = documentDescription(documentRecord.type, documentRecord.isImage);
             const link = row.querySelector("[data-document-link]");
             link.setAttribute("aria-label", `פתיחת הקובץ: ${description}`);
-            // הקישור נקבע למטה: זמני אם הקובץ הועלה עכשיו, אחרת הקישור השמור
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.textContent = "פתיחת הקובץ";
 
             if (preview) {
-                link.href = preview.url;
+                link.href = preview;
             } else if (documentRecord.url) {
                 link.href = documentRecord.url;
             } else {
@@ -456,9 +347,9 @@
         refreshIcons();
     }
 
-    // הרשאות - עריכת פרטי הרכב רק לבעל הרכב
+    // רק בעל הרכב יכול לערוך את פרטי הרכב (השרת בודק את זה גם)
     function applyOwnerRules() {
-        const isOwner = myCarData.isCurrentDriverOwner();
+        const isOwner = car.ownerId == user.id;
         const editPanel = getElement("vehicle-edit-panel");
         const yearSelect = getElement("vehicle-year-input");
         if (editPanel) {
@@ -469,290 +360,163 @@
         }
     }
 
-    // היסטוריית הטיפולים מגיעה מהשרת
-    function loadTreatmentHistory() {
-        const user = requireLogin();
-        if (user == null) {
-            return;
-        }
+    function renderPassport() {
+        renderVehicle();
+        renderNotes();
+        renderTreatmentHistory();
+        renderDocuments();
+        applyOwnerRules();
+    }
 
-        callServer("GET", "/treatments?userId=" + user.id, null, (ok, result) => {
-            if (ok) {
-                renderTreatmentHistory(result.completed);
-            } else {
-                showMessage(result.error);
+    // אירועים של תיק הרכב: פרטי הרכב
+    function installVehicleEvents() {
+        const editPanel = getElement("vehicle-edit-panel");
+        editPanel.querySelector("summary").addEventListener("click", fillVehicleForm);
+
+        // עריכת פרטי הרכב: שנת הייצור לא יכולה להיות בעתיד (השרת בודק את זה גם)
+        const vehicleForm = getElement("vehicle-details-form");
+        const yearInput = vehicleForm.elements.namedItem("year");
+        const currentYear = new Date().getFullYear();
+        yearInput.max = String(currentYear);
+        const validateYear = () => {
+            yearInput.setCustomValidity(
+                Number(yearInput.value) <= currentYear
+                    ? ""
+                    : `שנת הייצור לא יכולה להיות מאוחרת מ-${currentYear}.`
+            );
+        };
+        yearInput.addEventListener("input", validateYear);
+        yearInput.addEventListener("change", validateYear);
+
+        vehicleForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const body = {
+                userId: user.id,
+                make: valueFrom(vehicleForm, "make"),
+                model: valueFrom(vehicleForm, "model"),
+                year: valueFrom(vehicleForm, "year"),
+                color: valueFrom(vehicleForm, "color"),
+                licenseNumber: valueFrom(vehicleForm, "licenseNumber"),
+                currentMileage: valueFrom(vehicleForm, "currentMileage")
+            };
+            sendChange("PUT", "/car", body, "פרטי הרכב נשמרו.", () => {
+                editPanel.open = false;
+            });
+        });
+
+        // שינוי שנה ישירות מהרשימה הנגללת
+        const yearSelect = getElement("vehicle-year-input");
+        yearSelect.addEventListener("change", () => {
+            const body = currentVehicleBody();
+            body.year = yearSelect.value;
+            callServer("PUT", "/car", body, (ok, data) => {
+                if (ok) {
+                    car.year = yearSelect.value;
+                    showMessage("שנת הייצור עודכנה.");
+                } else {
+                    showMessage(data.error);
+                    renderVehicle();
+                }
+            });
+        });
+    }
+
+    // אירועים של תיק הרכב: הערות
+    function installNoteEvents() {
+        const noteForm = getElement("vehicle-note-form");
+        noteForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const body = { userId: user.id, content: valueFrom(noteForm, "noteContent") };
+            sendChange("POST", "/notes", body, "ההערה נשמרה.", () => noteForm.reset());
+        });
+
+        const notesList = getElement("vehicle-notes-list");
+        notesList.addEventListener("submit", (event) => {
+            const form = event.target;
+            if (!form.matches(".note-edit-form")) {
+                return;
+            }
+            event.preventDefault();
+            const body = { userId: user.id, content: valueFrom(form, "noteContent") };
+            sendChange("PUT", "/notes/" + recordIdOf(form), body, "ההערה עודכנה.");
+        });
+
+        notesList.addEventListener("click", (event) => {
+            const button = event.target.closest('button[data-action="delete-note"]');
+            if (button) {
+                const id = recordIdOf(button);
+                const note = notes.find((entry) => entry.id == id);
+                confirmDelete(note ? note.content : "", "ההערה", "/notes", id, "ההערה נמחקה.");
             }
         });
     }
 
-    function renderPassport() {
-        renderVehicle();
-        renderNotes();
-        renderDocuments();
-        loadTreatmentHistory();
-    }
-
-    // אירועים של דף תיק הרכב
-    function installPassportEvents() {
-        const editPanel = getElement("vehicle-edit-panel");
-        if (editPanel) {
-            const summary = editPanel.querySelector("summary");
-            if (summary) {
-                summary.addEventListener("click", fillVehicleForm);
-            }
-        }
-
-        // עריכת פרטי הרכב: שנת הייצור לא יכולה להיות בעתיד
-        const vehicleForm = getElement("vehicle-details-form");
-        if (vehicleForm) {
-            const yearInput = vehicleForm.elements.namedItem("year");
-            if (yearInput) {
-                const currentYear = new Date().getFullYear();
-                yearInput.max = String(currentYear);
-                const validateYear = () => {
-                    yearInput.setCustomValidity(
-                        Number(yearInput.value) <= currentYear
-                            ? ""
-                            : `שנת הייצור לא יכולה להיות מאוחרת מ-${currentYear}.`
-                    );
-                };
-                yearInput.addEventListener("input", validateYear);
-                yearInput.addEventListener("change", validateYear);
-            }
-
-            vehicleForm.addEventListener("submit", (event) => {
-                event.preventDefault();
-                const vehicle = {
-                    make: valueFrom(vehicleForm, "make"),
-                    model: valueFrom(vehicleForm, "model"),
-                    year: valueFrom(vehicleForm, "year"),
-                    color: valueFrom(vehicleForm, "color"),
-                    licenseNumber: valueFrom(vehicleForm, "licenseNumber"),
-                    currentMileage: valueFrom(vehicleForm, "currentMileage")
-                };
-                const currentYear = new Date().getFullYear();
-                if (!vehicle.year || Number(vehicle.year) > currentYear) {
-                    showMessage(`שנת הייצור חייבת להיות עד ${currentYear}.`);
-                    return;
-                }
-                if (commitData((nextData) => {
-                    nextData.vehicle = vehicle;
-                })) {
-                    renderVehicle();
-                    showMessage("פרטי הרכב נשמרו.");
-                    if (editPanel) {
-                        editPanel.open = false;
-                    }
-                }
-            });
-        }
-
-        const yearSelect = getElement("vehicle-year-input");
-        if (yearSelect) {
-            // שינוי שנה ישירות מהרשימה הנגללת
-            yearSelect.addEventListener("change", () => {
-                const year = yearSelect.value;
-                if (commitData((nextData) => {
-                    nextData.vehicle.year = year;
-                })) {
-                    const form = getElement("vehicle-details-form");
-                    if (form) {
-                        form.elements.namedItem("year").value = year;
-                    }
-                    showMessage("שנת הייצור עודכנה.");
-                } else {
-                    renderVehicle();
-                }
-            });
-        }
-
-        // הוספה, עריכה ומחיקה של הערות
-        const noteForm = getElement("vehicle-note-form");
-        if (noteForm) {
-            noteForm.addEventListener("submit", (event) => {
-                event.preventDefault();
-                const note = {
-                    id: createId(),
-                    content: valueFrom(noteForm, "noteContent"),
-                    relatedItem: "",
-                    date: new Date().toISOString().slice(0, 10)
-                };
-                if (commitData((nextData) => nextData.notes.push(note))) {
-                    noteForm.reset();
-                    renderNotes();
-                    showMessage("ההערה נשמרה.");
-                }
-            });
-        }
-
-        const notesList = getElement("vehicle-notes-list");
-        if (notesList) {
-            notesList.addEventListener("submit", (event) => {
-                const form = event.target;
-                if (!(form instanceof HTMLFormElement) ||
-                    !form.matches(".note-edit-form")) {
-                    return;
-                }
-                event.preventDefault();
-                const id = form.dataset.noteId;
-                const content = valueFrom(form, "noteContent");
-                const saved = commitData((nextData) => {
-                    const note = nextData.notes.find((entry) => entry.id === id);
-                    if (note) {
-                        note.content = content;
-                    }
-                });
-                if (saved) {
-                    renderNotes();
-                    showMessage("ההערה עודכנה.");
-                }
-            });
-
-            notesList.addEventListener("click", (event) => {
-                const button = event.target.closest('button[data-action="delete-note"]');
-                if (!button) {
-                    return;
-                }
-                const item = button.closest("[data-record-id]");
-                if (!item) {
-                    return;
-                }
-                const id = item.dataset.recordId;
-                confirmDelete("notes", id, "ההערה", () => {
-                    if (removeById("notes", id)) {
-                        renderNotes();
-                        showMessage("ההערה נמחקה.");
-                    }
-                });
-            });
-        }
-
-        // העלאת מסמך: רק תמונה או PDF
+    // אירועים של תיק הרכב: מסמכים. נשמרים בשרת רק פרטי המסמך, והקובץ עצמו מוצג עד הרענון
+    function installDocumentEvents() {
         const documentForm = getElement("document-upload-form");
         const documentType = getElement("document-type");
         const fileInput = getElement("document-file");
-        if (fileInput) {
-            fileInput.addEventListener("change", () => {
-                const file = fileInput.files && fileInput.files[0];
-                if (file) {
-                    const type = documentType ? documentType.value : "";
-                    showMessage(
-                        `${file.name} — ${documentDescription(
-                            type,
-                            (file.type || "").startsWith("image/") ||
-                                isImageFileName(file.name)
-                        )}`
-                    );
-                }
+
+        // הודעה כשבוחרים קובץ
+        fileInput.addEventListener("change", () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (file) {
+                const isImage = (file.type || "").startsWith("image/") || isImageFileName(file.name);
+                showMessage(`${file.name} — ${documentDescription(documentType.value, isImage)}`);
+            }
+        });
+
+        documentForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const file = fileInput.files ? fileInput.files[0] : null;
+            if (!file) {
+                showMessage("יש לבחור קובץ לפני ההעלאה.");
+                return;
+            }
+
+            const body = {
+                userId: user.id,
+                name: file.name,
+                type: valueFrom(documentForm, "documentType"),
+                date: valueFrom(documentForm, "documentDate"),
+                note: valueFrom(documentForm, "documentNote")
+            };
+            // אחרי שהשרת שמר, מחברים למסמך החדש קישור זמני לקובץ שנבחר
+            sendChange("POST", "/documents", body, `${file.name} נשמר.`, (saved) => {
+                temporaryDocumentUrls.set(saved.id, window.URL.createObjectURL(file));
+                documentForm.reset();
+                renderDocuments();
             });
-        }
+        });
 
-        if (documentForm) {
-            documentForm.addEventListener("submit", (event) => {
-                event.preventDefault();
-                const file = fileInput && fileInput.files
-                    ? fileInput.files[0]
-                    : null;
-                if (!file) {
-                    showMessage("יש לבחור קובץ לפני ההעלאה.");
-                    return;
-                }
-
-                const documentRecord = {
-                    id: createId(),
-                    name: file.name,
-                    type: valueFrom(documentForm, "documentType"),
-                    date: valueFrom(documentForm, "documentDate"),
-                    note: valueFrom(documentForm, "documentNote"),
-                    isImage: (file.type || "").startsWith("image/") ||
-                        isImageFileName(file.name)
-                };
-                // בדיקת סוג הקובץ
-                const isPdf = file.type === "application/pdf" ||
-                    /\.pdf$/i.test(file.name);
-                if (!documentRecord.isImage && !isPdf) {
-                    showMessage("אפשר להציג רק קובצי תמונה או PDF.");
-                    return;
-                }
-
-                if (!window.URL || typeof window.URL.createObjectURL !== "function") {
-                    showMessage("הדפדפן אינו תומך בתצוגה זמנית של הקובץ.");
-                    return;
-                }
-
-                try {
-                    temporaryDocumentUrls.set(documentRecord.id, {
-                        url: window.URL.createObjectURL(file),
-                        isImage: documentRecord.isImage,
-                        isPdf
-                    });
-                } catch (error) {
-                    console.error("לא ניתן ליצור תצוגה זמנית לקובץ.", error);
-                    showMessage("לא ניתן להציג את הקובץ שנבחר.");
-                    return;
-                }
-
-                if (commitData((nextData) => {
-                    nextData.documents.push(documentRecord);
-                })) {
-                    documentForm.reset();
-                    renderDocuments();
-                    showMessage(
-                        `${documentRecord.name} — ${documentDescription(
-                            documentRecord.type,
-                            documentRecord.isImage
-                        )} נשמר.`
-                    );
-                } else {
-                    const preview = temporaryDocumentUrls.get(documentRecord.id);
-                    if (preview) {
-                        window.URL.revokeObjectURL(preview.url);
-                        temporaryDocumentUrls.delete(documentRecord.id);
-                    }
-                }
-            });
-        }
-
-        const documentList = getElement("vehicle-documents-list");
-        if (documentList) {
-            documentList.addEventListener("click", (event) => {
-                const button = event.target.closest(
-                    'button[data-action="delete-document"]'
-                );
-                if (!button) {
-                    return;
-                }
-                const row = button.closest("[data-record-id]");
-                if (!row) {
-                    return;
-                }
-                const id = row.dataset.recordId;
-                confirmDelete("documents", id, "המסמך", () => {
-                    if (removeById("documents", id)) {
-                        const preview = temporaryDocumentUrls.get(id);
-                        if (preview) {
-                            window.URL.revokeObjectURL(preview.url);
-                            temporaryDocumentUrls.delete(id);
-                        }
-                        renderDocuments();
-                        showMessage("המסמך נמחק.");
+        getElement("vehicle-documents-list").addEventListener("click", (event) => {
+            const button = event.target.closest('button[data-action="delete-document"]');
+            if (button) {
+                const id = recordIdOf(button);
+                const record = documents.find((entry) => entry.id == id);
+                confirmDelete(record ? record.note || record.name : "", "המסמך", "/documents", id, "המסמך נמחק.", () => {
+                    if (temporaryDocumentUrls.has(Number(id))) {
+                        window.URL.revokeObjectURL(temporaryDocumentUrls.get(Number(id)));
+                        temporaryDocumentUrls.delete(Number(id));
                     }
                 });
-            });
-        }
+            }
+        });
 
         // משחררים את הקישורים הזמניים כשעוזבים את הדף
         window.addEventListener("pagehide", () => {
-            for (const preview of temporaryDocumentUrls.values()) {
-                window.URL.revokeObjectURL(preview.url);
+            for (const url of temporaryDocumentUrls.values()) {
+                window.URL.revokeObjectURL(url);
             }
             temporaryDocumentUrls.clear();
         });
     }
 
-    installPassportEvents();
-    renderPassport();
-    applyOwnerRules();
-
-    refreshIcons();
+    installVehicleEvents();
+    installNoteEvents();
+    installDocumentEvents();
+    loadData(() => {
+        renderPassport();
+        refreshIcons();
+    });
 })();
