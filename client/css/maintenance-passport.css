@@ -74,6 +74,11 @@ textarea {
     color: var(--dark-gray);
 }
 
+/* רשימה נגללת צרה יותר, כדי שחלונית האפשרויות לא תתפרס על כל רוחב הדף */
+select {
+    max-width: 400px;
+}
+
 input[type="date"] {
     text-align: right;
 }
