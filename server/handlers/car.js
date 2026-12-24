@@ -1,9 +1,9 @@
 const sql = require('../db.js');
 const { serverError, withDriver } = require('./helpers.js');
 
-// GET /car?userId=1 - פרטי הרכב של המשתמש. קוד הרכב מוצג רק לבעלים
+// GET /car - פרטי הרכב של המשתמש. קוד הרכב מוצג רק לבעלים
 function getCar(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute(
       'SELECT cars.code, cars.make, cars.model, cars.year, cars.color, cars.license_number, cars.current_mileage, users.id AS owner_id, users.name AS owner_name FROM cars LEFT JOIN users ON users.car_id = cars.id AND users.is_owner = 1 WHERE cars.id = ?',
       [carId],
@@ -73,7 +73,7 @@ function checkCar(body) {
 function updateCar(req, res) {
   const body = req.body || {};
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT is_owner FROM users WHERE id = ?', [userId], (err, rows) => {
       if (err) return serverError(res, err);
       if (rows[0].is_owner !== 1) {

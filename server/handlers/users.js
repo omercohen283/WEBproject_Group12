@@ -1,5 +1,5 @@
 const sql = require('../db.js');
-const { serverError, withDriver } = require('./helpers.js');
+const { serverError, withDriver, setLoginCookie, COOKIE_NAME } = require('./helpers.js');
 
 // קוד רכב אקראי בן 6 תווים, למשל K3F9QZ
 function makeCarCode() {
@@ -17,6 +17,8 @@ function saveDriver(res, name, email, password, carId, isOwner, carCode) {
         return res.status(409).json({ error: 'שם המשתמש או המייל כבר תפוסים.' });
       }
       if (err) return serverError(res, err);
+      // נרשם חדש מחובר מיד, ולכן מקבל קוקי כמו בהתחברות
+      setLoginCookie(res, result.insertId);
       res.status(201).json({
         id: result.insertId,
         name: name,
@@ -111,6 +113,8 @@ function login(req, res) {
         return res.status(401).json({ error: 'מייל או סיסמה שגויים.' });
       }
       const user = rows[0];
+      // הסיסמה נכונה: השרת שומר בדפדפן קוקי עם מזהה המשתמש
+      setLoginCookie(res, user.id);
       res.json({
         id: user.id,
         name: user.name,
@@ -122,9 +126,9 @@ function login(req, res) {
   );
 }
 
-// GET /drivers?userId=1 - הנהגים של הרכב של המשתמש
+// GET /drivers - הנהגים של הרכב של המשתמש
 function getDrivers(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, name, is_owner FROM users WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
       if (err) return serverError(res, err);
       res.json(rows.map(row => ({ id: row.id, name: row.name, isOwner: row.is_owner })));
@@ -132,4 +136,10 @@ function getDrivers(req, res) {
   });
 }
 
-module.exports = { register, login, getDrivers };
+// GET /logout - יציאה: מוחקים את הקוקי וחוזרים לדף ההתחברות (כמו בהרצאה על Cookies)
+function logout(req, res) {
+  res.clearCookie(COOKIE_NAME);
+  res.redirect('/login.html');
+}
+
+module.exports = { register, login, logout, getDrivers };

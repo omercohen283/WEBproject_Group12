@@ -16,9 +16,9 @@ function readId(text) {
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-// GET /documents?userId=1 - פרטי המסמכים של הרכב
+// GET /documents - פרטי המסמכים של הרכב
 function getDocuments(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, name, type, date, note, is_image, url FROM documents WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
       if (err) return serverError(res, err);
       res.json(rows.map(row => ({
@@ -38,7 +38,7 @@ function getDocuments(req, res) {
 function addDocument(req, res) {
   const body = req.body || {};
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     if (typeof body.name !== 'string' || body.name.trim() === '' || body.name.trim().length > 200) {
       return res.status(400).json({ error: 'שם הקובץ חסר או ארוך מדי.' });
     }
@@ -70,14 +70,14 @@ function addDocument(req, res) {
   });
 }
 
-// DELETE /documents/:id?userId=1
+// DELETE /documents/:id
 function deleteDocument(req, res) {
   const documentId = readId(req.params.id);
   if (documentId === 0) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('DELETE FROM documents WHERE id = ? AND car_id = ?', [documentId, carId], (err, result) => {
       if (err) return serverError(res, err);
       if (result.affectedRows === 0) {

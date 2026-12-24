@@ -26,9 +26,9 @@ function checkContent(content) {
   return '';
 }
 
-// GET /notes?userId=1 - הערות הרכב
+// GET /notes - הערות הרכב
 function getNotes(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, content, related_item, date FROM notes WHERE car_id = ? ORDER BY id DESC', [carId], (err, rows) => {
       if (err) return serverError(res, err);
       res.json(rows.map(row => ({
@@ -45,7 +45,7 @@ function getNotes(req, res) {
 function addNote(req, res) {
   const body = req.body || {};
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     const problem = checkContent(body.content);
     if (problem !== '') {
       return res.status(400).json({ error: problem });
@@ -70,7 +70,7 @@ function updateNote(req, res) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     const problem = checkContent(body.content);
     if (problem !== '') {
       return res.status(400).json({ error: problem });
@@ -86,14 +86,14 @@ function updateNote(req, res) {
   });
 }
 
-// DELETE /notes/:id?userId=1
+// DELETE /notes/:id
 function deleteNote(req, res) {
   const noteId = readId(req.params.id);
   if (noteId === 0) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('DELETE FROM notes WHERE id = ? AND car_id = ?', [noteId, carId], (err, result) => {
       if (err) return serverError(res, err);
       if (result.affectedRows === 0) {

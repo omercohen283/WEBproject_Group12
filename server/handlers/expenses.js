@@ -172,9 +172,9 @@ function getDriverIds(res, carId, callback) {
   });
 }
 
-// GET /expenses?userId=1 - כל ההוצאות של הרכב, כולל החלוקה
+// GET /expenses - כל ההוצאות של הרכב, כולל החלוקה
 function getExpenses(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute(
       'SELECT id, name, category, date, cents, description, payer_id, created_by FROM expenses WHERE car_id = ? ORDER BY id',
       [carId],
@@ -219,7 +219,7 @@ function getExpenses(req, res) {
 function addExpense(req, res) {
   const body = req.body || {};
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     getDriverIds(res, carId, (driverIds) => {
       const problem = checkExpense(body, driverIds);
       if (problem !== '') {
@@ -254,7 +254,7 @@ function updateExpense(req, res) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT created_by FROM expenses WHERE id = ? AND car_id = ?', [expenseId, carId], (err, rows) => {
       if (err) return serverError(res, err);
       if (rows.length === 0) {
@@ -280,14 +280,14 @@ function updateExpense(req, res) {
   });
 }
 
-// DELETE /expenses/:id?userId=1 - מחיקת הוצאה. רק מי שהוסיף אותה יכול למחוק
+// DELETE /expenses/:id - מחיקת הוצאה. רק מי שהוסיף אותה יכול למחוק
 function deleteExpense(req, res) {
   const expenseId = readId(req.params.id);
   if (expenseId === 0) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT created_by FROM expenses WHERE id = ? AND car_id = ?', [expenseId, carId], (err, rows) => {
       if (err) return serverError(res, err);
       if (rows.length === 0) {
@@ -305,9 +305,9 @@ function deleteExpense(req, res) {
   });
 }
 
-// GET /balances?userId=1 - יתרה מול כל נהג אחר. חיובי = חייבים לי, שלילי = אני חייב
+// GET /balances - יתרה מול כל נהג אחר. חיובי = חייבים לי, שלילי = אני חייב
 function getBalances(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, name FROM users WHERE car_id = ? ORDER BY id', [carId], (err, drivers) => {
       if (err) return serverError(res, err);
 

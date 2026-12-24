@@ -42,9 +42,9 @@ function kilometerOrNull(value) {
 
 // ---------- תזכורות ----------
 
-// GET /reminders?userId=1
+// GET /reminders
 function getReminders(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, type, date, kilometer FROM reminders WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
       if (err) return serverError(res, err);
       res.json(rows.map(row => ({
@@ -61,7 +61,7 @@ function getReminders(req, res) {
 function addReminder(req, res) {
   const body = req.body || {};
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     if (typeof body.type !== 'string' || body.type.trim() === '') {
       return res.status(400).json({ error: 'יש לבחור סוג תזכורת.' });
     }
@@ -94,7 +94,7 @@ function updateReminder(req, res) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     if (!isEmpty(body.date) && (!isRealDate(body.date) || body.date <= todayText())) {
       return res.status(400).json({ error: 'תאריך התזכורת חייב להיות תאריך תקין בעתיד.' });
     }
@@ -118,14 +118,14 @@ function updateReminder(req, res) {
   });
 }
 
-// DELETE /reminders/:id?userId=1
+// DELETE /reminders/:id
 function deleteReminder(req, res) {
   const reminderId = readId(req.params.id);
   if (reminderId === 0) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('DELETE FROM reminders WHERE id = ? AND car_id = ?', [reminderId, carId], (err, result) => {
       if (err) return serverError(res, err);
       if (result.affectedRows === 0) {
@@ -138,9 +138,9 @@ function deleteReminder(req, res) {
 
 // ---------- טיפולים ----------
 
-// GET /treatments?userId=1 - הטיפולים המתוכננים והטיפולים שבוצעו
+// GET /treatments - הטיפולים המתוכננים והטיפולים שבוצעו
 function getTreatments(req, res) {
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute(
       'SELECT id, name, status, planned_date, planned_kilometer, completion_date, completion_kilometer, cost_cents FROM treatments WHERE car_id = ? ORDER BY id',
       [carId],
@@ -177,7 +177,7 @@ function getTreatments(req, res) {
 function addTreatment(req, res) {
   const body = req.body || {};
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     if (typeof body.name !== 'string' || body.name.trim() === '') {
       return res.status(400).json({ error: 'יש להזין סוג טיפול.' });
     }
@@ -210,7 +210,7 @@ function updateTreatment(req, res) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     if (!isEmpty(body.plannedDate) && (!isRealDate(body.plannedDate) || body.plannedDate <= todayText())) {
       return res.status(400).json({ error: 'תאריך היעד של הטיפול חייב להיות תאריך תקין בעתיד.' });
     }
@@ -240,7 +240,7 @@ function completeTreatment(req, res) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, body.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     if (!isRealDate(body.completionDate) || body.completionDate > todayText()) {
       return res.status(400).json({ error: 'תאריך הביצוע חייב להיות תאריך תקין שאינו בעתיד.' });
     }
@@ -265,14 +265,14 @@ function completeTreatment(req, res) {
   });
 }
 
-// DELETE /treatments/:id?userId=1 - מחיקת טיפול (מתוכנן או שבוצע)
+// DELETE /treatments/:id - מחיקת טיפול (מתוכנן או שבוצע)
 function deleteTreatment(req, res) {
   const treatmentId = readId(req.params.id);
   if (treatmentId === 0) {
     return res.status(400).json({ error: 'המזהה בכתובת אינו תקין.' });
   }
 
-  withDriver(res, req.query.userId, (userId, carId) => {
+  withDriver(req, res, (userId, carId) => {
     sql.execute('DELETE FROM treatments WHERE id = ? AND car_id = ?', [treatmentId, carId], (err, result) => {
       if (err) return serverError(res, err);
       if (result.affectedRows === 0) {
