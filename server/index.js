@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const cookieParser = require('cookie-parser');
 const users = require('./handlers/users.js');
 const expenses = require('./handlers/expenses.js');
 const car = require('./handlers/car.js');
@@ -14,6 +15,9 @@ const port = 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// קריאת הקוקיז שהדפדפן שולח. בלי זה req.cookies ריק
+app.use(cookieParser());
+
 // הגשת קבצי הלקוח (HTML, CSS, JS, תמונות) מתיקיית client
 app.use(express.static(path.join(__dirname, '..', 'client')));
 
@@ -23,16 +27,17 @@ app.get('/status', (req, res) => {
   res.send('Server is running');
 });
 
-// הרשמה והתחברות (הדפים שולחים אליהם עם fetch)
+// הרשמה, התחברות ויציאה (הרשמה והתחברות נשלחות עם fetch)
 app.post('/register', users.register);
 app.post('/login', users.login);
+app.get('/logout', users.logout);
 app.get('/drivers', users.getDrivers);
 
 // פרטי הרכב
 app.get('/car', car.getCar);
 app.put('/car', car.updateCar);
 
-// הוצאות ויתרות (userId נשלח בכל בקשה כדי לדעת מי המשתמש)
+// הוצאות ויתרות (המשתמש מזוהה לפי הקוקי שנשמר בהתחברות)
 app.get('/expenses', expenses.getExpenses);
 app.post('/expenses', expenses.addExpense);
 app.put('/expenses/:id', expenses.updateExpense);
