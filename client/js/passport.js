@@ -66,28 +66,28 @@ function formatDocumentDate(value) {
 
 // טעינת פרטי הרכב, ההערות, המסמכים והיסטוריית הטיפולים. בסוף נקראת onLoaded
 function loadData(onLoaded) {
-    callServer("GET", "/car?userId=" + user.id, null, function (ok, data) {
+    callServer("GET", "/car", null, function (ok, data) {
         if (!ok) {
             showMessage(data.error);
             return;
         }
         car = data;
 
-        callServer("GET", "/notes?userId=" + user.id, null, function (ok, data) {
+        callServer("GET", "/notes", null, function (ok, data) {
             if (!ok) {
                 showMessage(data.error);
                 return;
             }
             notes = data;
 
-            callServer("GET", "/documents?userId=" + user.id, null, function (ok, data) {
+            callServer("GET", "/documents", null, function (ok, data) {
                 if (!ok) {
                     showMessage(data.error);
                     return;
                 }
                 documents = data;
 
-                callServer("GET", "/treatments?userId=" + user.id, null, function (ok, data) {
+                callServer("GET", "/treatments", null, function (ok, data) {
                     if (!ok) {
                         showMessage(data.error);
                         return;
@@ -120,7 +120,7 @@ function sendChange(method, url, body, successMessage, onSaved) {
 // מחיקה אחרי אישור בחלונית
 function confirmDelete(title, kind, path, id, successMessage, onDeleted) {
     askToDelete(kind, title, function () {
-        sendChange("DELETE", path + "/" + id + "?userId=" + user.id, null, successMessage, onDeleted);
+        sendChange("DELETE", path + "/" + id, null, successMessage, onDeleted);
     });
 }
 
@@ -141,7 +141,6 @@ function fillVehicleForm() {
 // פרטי הרכב כפי שהם עכשיו, כדי לשלוח לשרת עם שינוי של שדה אחד
 function currentVehicleBody() {
     return {
-        userId: user.id,
         make: car.make,
         model: car.model,
         year: car.year,
@@ -247,7 +246,7 @@ function renderNotes() {
         editForm.elements.namedItem("noteContent").value = note.content;
         editForm.addEventListener("submit", function (event) {
             event.preventDefault();
-            const body = { userId: user.id, content: valueFrom(editForm, "noteContent") };
+            const body = { content: valueFrom(editForm, "noteContent") };
             sendChange("PUT", "/notes/" + note.id, body, "ההערה עודכנה.");
         });
 
@@ -443,7 +442,6 @@ function installVehicleEvents() {
     vehicleForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = {
-            userId: user.id,
             make: valueFrom(vehicleForm, "make"),
             model: valueFrom(vehicleForm, "model"),
             year: valueFrom(vehicleForm, "year"),
@@ -478,7 +476,7 @@ function installNoteForm() {
     const noteForm = getElement("vehicle-note-form");
     noteForm.addEventListener("submit", function (event) {
         event.preventDefault();
-        const body = { userId: user.id, content: valueFrom(noteForm, "noteContent") };
+        const body = { content: valueFrom(noteForm, "noteContent") };
         sendChange("POST", "/notes", body, "ההערה נשמרה.", function () {
             noteForm.reset();
         });
@@ -512,7 +510,6 @@ function installDocumentEvents() {
         }
 
         const body = {
-            userId: user.id,
             name: file.name,
             type: valueFrom(documentForm, "documentType"),
             date: valueFrom(documentForm, "documentDate"),

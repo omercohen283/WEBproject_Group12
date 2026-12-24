@@ -25,13 +25,13 @@ function showUserName() {
 
 // טעינת פרטי הרכב והנהגים מהשרת, ואז הצגתם
 function loadCarAndDrivers() {
-    callServer("GET", "/car?userId=" + loggedInUser.id, null, function (ok, data) {
+    callServer("GET", "/car", null, function (ok, data) {
         if (!ok) {
             return;
         }
         car = data;
 
-        callServer("GET", "/drivers?userId=" + loggedInUser.id, null, function (ok, data) {
+        callServer("GET", "/drivers", null, function (ok, data) {
             if (!ok) {
                 return;
             }
@@ -71,7 +71,7 @@ function showDrivers() {
 }
 
 function showExpenses() {
-    callServer("GET", "/expenses?userId=" + loggedInUser.id, null, function (ok, expenses) {
+    callServer("GET", "/expenses", null, function (ok, expenses) {
         if (ok) {
             showMonthlySummary(myCarData.getMonthlySummary(expenses));
         }
@@ -105,7 +105,7 @@ function showMonthlySummary(summary) {
 
 // יתרות מול כל נהג (החישוב נעשה בשרת)
 function showBalances() {
-    callServer("GET", "/balances?userId=" + loggedInUser.id, null, function (ok, balances) {
+    callServer("GET", "/balances", null, function (ok, balances) {
         if (ok) {
             showBalanceRows(balances);
         }
@@ -225,12 +225,12 @@ function getUpcomingItems(reminders, plannedTreatments) {
 
 // תזכורות וטיפולים מתוכננים מהשרת
 function showReminders() {
-    callServer("GET", "/reminders?userId=" + loggedInUser.id, null, function (ok, reminders) {
+    callServer("GET", "/reminders", null, function (ok, reminders) {
         if (!ok) {
             return;
         }
 
-        callServer("GET", "/treatments?userId=" + loggedInUser.id, null, function (ok, treatments) {
+        callServer("GET", "/treatments", null, function (ok, treatments) {
             if (ok) {
                 showUpcomingItems(getUpcomingItems(reminders, treatments.planned));
             }
@@ -306,7 +306,6 @@ function saveVehicle() {
     }
 
     const body = {
-        userId: loggedInUser.id,
         make: make,
         model: model,
         year: year,

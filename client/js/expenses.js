@@ -47,14 +47,14 @@ function isShown(element) {
 
 // טעינת הנהגים וההוצאות מהשרת. אחרי שהכול הגיע נקראת onLoaded
 function loadPageData(onLoaded) {
-    callServer("GET", "/drivers?userId=" + currentDriverId, null, function (ok, data) {
+    callServer("GET", "/drivers", null, function (ok, data) {
         if (!ok) {
             message.textContent = data.error;
             return;
         }
         drivers = data;
 
-        callServer("GET", "/expenses?userId=" + currentDriverId, null, function (ok, data) {
+        callServer("GET", "/expenses", null, function (ok, data) {
             if (!ok) {
                 message.textContent = data.error;
                 return;
@@ -335,8 +335,7 @@ function saveExpense(event) {
         date: date.value,
         description: description.value.trim(),
         payer: payer.value,
-        shares: amounts,
-        userId: currentDriverId
+        shares: amounts
     };
 
     // הוצאה חדשה נשלחת ב-POST, ועריכה של הוצאה קיימת ב-PUT
@@ -391,7 +390,7 @@ function addDeleteButton(parent, expense) {
 
     remove.addEventListener("click", function () {
         askToDelete("ההוצאה", expense.name, function () {
-            callServer("DELETE", "/expenses/" + expense.id + "?userId=" + currentDriverId, null, function (ok, data) {
+            callServer("DELETE", "/expenses/" + expense.id, null, function (ok, data) {
                 if (!ok) {
                     message.textContent = data.error;
                     return;
@@ -479,7 +478,7 @@ function renderBalances() {
         return;
     }
 
-    callServer("GET", "/balances?userId=" + currentDriverId, null, function (ok, balances) {
+    callServer("GET", "/balances", null, function (ok, balances) {
         if (!ok) {
             message.textContent = balances.error;
             return;

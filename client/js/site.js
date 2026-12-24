@@ -2,9 +2,10 @@
 
 
 function logout() {
-    // מוחקים את הנהג שהתחבר (נשמר בדפדפן בזמן ההתחברות)
+    // מוחקים את פרטי הנהג שנשמרו בדפדפן לתצוגה
     localStorage.removeItem("mycar-user");
-    window.location.href = "login.html";
+    // השרת מוחק את קוקי ההתחברות ומעביר לדף ההתחברות
+    window.location.href = "/logout";
 }
 
 let confirmModal = null;

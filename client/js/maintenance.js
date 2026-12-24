@@ -11,14 +11,14 @@ let vehicleMileage = 0;
 
 // טעינת התזכורות, הטיפולים והקילומטראז' הנוכחי של הרכב. בסוף נקראת onLoaded
 function loadData(onLoaded) {
-    callServer("GET", "/reminders?userId=" + user.id, null, function (ok, data) {
+    callServer("GET", "/reminders", null, function (ok, data) {
         if (!ok) {
             showMessage(data.error);
             return;
         }
         reminders = data;
 
-        callServer("GET", "/treatments?userId=" + user.id, null, function (ok, data) {
+        callServer("GET", "/treatments", null, function (ok, data) {
             if (!ok) {
                 showMessage(data.error);
                 return;
@@ -26,7 +26,7 @@ function loadData(onLoaded) {
             plannedTreatments = data.planned;
             completedTreatments = data.completed;
 
-            callServer("GET", "/car?userId=" + user.id, null, function (ok, data) {
+            callServer("GET", "/car", null, function (ok, data) {
                 if (!ok) {
                     showMessage(data.error);
                     return;
@@ -70,7 +70,7 @@ function markIfPast(dateElement, dateValue) {
 function confirmDelete(record, kind, path, successMessage) {
     const title = record.type || record.name || "";
     askToDelete(kind, title, function () {
-        sendChange("DELETE", path + "/" + record.id + "?userId=" + user.id, null, successMessage);
+        sendChange("DELETE", path + "/" + record.id, null, successMessage);
     });
 }
 
@@ -119,7 +119,6 @@ function renderReminders() {
         editForm.addEventListener("submit", function (event) {
             event.preventDefault();
             const body = {
-                userId: user.id,
                 date: valueFrom(editForm, "reminderDate"),
                 kilometer: valueFrom(editForm, "reminderKilometer")
             };
@@ -174,7 +173,6 @@ function renderPlannedTreatments() {
         editForm.addEventListener("submit", function (event) {
             event.preventDefault();
             const body = {
-                userId: user.id,
                 plannedDate: valueFrom(editForm, "plannedDate"),
                 plannedKilometer: valueFrom(editForm, "plannedKilometer")
             };
@@ -186,7 +184,6 @@ function renderPlannedTreatments() {
         completionForm.addEventListener("submit", function (event) {
             event.preventDefault();
             const body = {
-                userId: user.id,
                 completionDate: valueFrom(completionForm, "completionDate"),
                 completionKilometer: valueFrom(completionForm, "completionKilometer"),
                 costCents: Math.round(Number(valueFrom(completionForm, "treatmentCost")) * 100)
@@ -516,7 +513,6 @@ function installReminderForm() {
     reminderForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = {
-            userId: user.id,
             type: valueFrom(reminderForm, "reminderType"),
             date: valueFrom(reminderForm, "reminderDate"),
             kilometer: valueFrom(reminderForm, "reminderKilometer")
@@ -535,7 +531,6 @@ function installTreatmentForm() {
     treatmentForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = {
-            userId: user.id,
             name: valueFrom(treatmentForm, "treatmentName"),
             plannedDate: valueFrom(treatmentForm, "plannedDate"),
             plannedKilometer: valueFrom(treatmentForm, "plannedKilometer")

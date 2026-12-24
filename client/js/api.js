@@ -34,6 +34,12 @@ function callServer(method, url, body, onDone) {
 
     fetch(url, options)
         .then(function (response) {
+            // 401 = אין קוקי התחברות (למשל הוא פג אחרי 7 ימים): חוזרים לדף ההתחברות.
+            // בדף ההתחברות עצמו 401 פירושו סיסמה שגויה, ולכן שם לא מעבירים
+            if (response.status == 401 && url != "/login") {
+                localStorage.removeItem("mycar-user");
+                window.location.href = "login.html";
+            }
             return response.json().then(function (data) {
                 return { ok: response.ok, data: data };
             });
