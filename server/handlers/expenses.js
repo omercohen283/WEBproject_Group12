@@ -73,59 +73,28 @@ function readId(text) {
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-// שמירת החלוקה: שורה לכל משתתף, בשאילתה אחת.
-// db הוא ה-pool, או החיבור של טרנזקציה
-function saveShares(db, expenseId, shares, done) {
-  const rows = [];
-  for (const driverId in shares) {
-    rows.push([expenseId, Number(driverId), shares[driverId]]);
-  }
-  db.query('INSERT INTO expense_shares (expense_id, user_id, cents) VALUES ?', [rows], done);
-}
+// שמירת החלוקה: שאילתת INSERT לכל משתתף.
+// כשכל השאילתות הסתיימו קוראים ל-done. אם אחת נכשלה, קוראים ל-done עם השגיאה פעם אחת בלבד
+function saveShares(expenseId, shares, done) {
+  const driverIds = Object.keys(shares);
+  let left = driverIds.length;
+  let failed = false;
 
-// עדכון הוצאה והחלפת החלוקה בטרנזקציה אחת:
-// אם שלב כלשהו נכשל, rollback מחזיר את ההוצאה והחלוקה הישנות
-function replaceExpense(expenseId, body, done) {
-  sql.getConnection((err, conn) => {
-    if (err) return done(err);
-
-    // ביטול כל מה שנעשה בטרנזקציה ושחרור החיבור
-    function fail(err) {
-      conn.rollback(() => {
-        conn.release();
-        done(err);
-      });
-    }
-
-    conn.beginTransaction((err) => {
-      if (err) {
-        conn.release();
-        return done(err);
-      }
-
-      conn.execute(
-        'UPDATE expenses SET name = ?, category = ?, date = ?, cents = ?, description = ?, payer_id = ? WHERE id = ?',
-        [body.name.trim(), body.category, body.date, body.cents, (body.description || '').trim(), Number(body.payer), expenseId],
-        (err) => {
-          if (err) return fail(err);
-
-          conn.execute('DELETE FROM expense_shares WHERE expense_id = ?', [expenseId], (err) => {
-            if (err) return fail(err);
-
-            saveShares(conn, expenseId, body.shares, (err) => {
-              if (err) return fail(err);
-
-              conn.commit((err) => {
-                if (err) return fail(err);
-                conn.release();
-                done(null);
-              });
-            });
-          });
+  for (const driverId of driverIds) {
+    sql.execute(
+      'INSERT INTO expense_shares (expense_id, user_id, cents) VALUES (?, ?, ?)',
+      [expenseId, Number(driverId), shares[driverId]],
+      (err) => {
+        if (failed) return;
+        if (err) {
+          failed = true;
+          return done(err);
         }
-      );
-    });
-  });
+        left = left - 1;
+        if (left === 0) done(null);
+      }
+    );
+  }
 }
 
 // הנהגים של הרכב, כדי לוודא שהמשלם והמשתתפים שייכים לאותו רכב
@@ -196,7 +165,7 @@ function addExpense(req, res) {
         (err, result) => {
           if (err) return serverError(res, err);
 
-          saveShares(sql, result.insertId, body.shares, (err) => {
+          saveShares(result.insertId, body.shares, (err) => {
             if (err) {
               // אם החלוקה נכשלה לא משאירים הוצאה בלי חלוקה
               sql.execute('DELETE FROM expenses WHERE id = ?', [result.insertId], () => {});
@@ -234,11 +203,25 @@ function updateExpense(req, res) {
           return res.status(400).json({ error: problem });
         }
 
-        // מעדכנים את ההוצאה ומחליפים את החלוקה הישנה בחדשה, הכול או כלום
-        replaceExpense(expenseId, body, (err) => {
-          if (err) return serverError(res, err);
-          res.json({ id: expenseId });
-        });
+        // 1. מעדכנים את פרטי ההוצאה
+        sql.execute(
+          'UPDATE expenses SET name = ?, category = ?, date = ?, cents = ?, description = ?, payer_id = ? WHERE id = ?',
+          [body.name.trim(), body.category, body.date, body.cents, (body.description || '').trim(), Number(body.payer), expenseId],
+          (err) => {
+            if (err) return serverError(res, err);
+
+            // 2. מוחקים את החלוקה הישנה
+            sql.execute('DELETE FROM expense_shares WHERE expense_id = ?', [expenseId], (err) => {
+              if (err) return serverError(res, err);
+
+              // 3. שומרים את החלוקה החדשה
+              saveShares(expenseId, body.shares, (err) => {
+                if (err) return serverError(res, err);
+                res.json({ id: expenseId });
+              });
+            });
+          }
+        );
       });
     });
   });
