@@ -45,7 +45,7 @@ function isShown(element) {
     return element.style.display == "block";
 }
 
-// טעינת הנהגים וההוצאות מהשרת. אחרי שהכול הגיע נקראת onLoaded
+// טעינת הנהגים וההוצאות מהשרת
 function loadPageData(onLoaded) {
     callServer("GET", "/drivers", null, function (ok, data) {
         if (!ok) {
@@ -253,6 +253,7 @@ function openForm(expense) {
     expenseName.focus();
 }
 
+// סגירת הטופס
 function closeForm() {
     hideElement(panel);
     document.body.classList.remove("expense-modal-open");
@@ -343,7 +344,7 @@ function saveExpense(event) {
         shares: amounts
     };
 
-    // הוצאה חדשה נשלחת ב-POST, ועריכה של הוצאה קיימת ב-PUT
+    // הוצאה חדשה או עריכה של הוצאה קיימת
     let method = "POST";
     let url = "/expenses";
     if (editingId != null) {
@@ -393,6 +394,7 @@ function addDeleteButton(parent, expense) {
     const remove = addText(parent, "button", "מחיקה");
     remove.type = "button";
 
+    // מחיקה רק אחרי אישור
     remove.addEventListener("click", function () {
         askToDelete("ההוצאה", expense.name, function () {
             callServer("DELETE", "/expenses/" + expense.id, null, function (ok, data) {
@@ -443,6 +445,7 @@ function renderHistory() {
         if (expense.createdBy == currentDriverId) {
             const edit = addText(actions, "button", "עריכה");
             edit.type = "button";
+            // פתיחת הטופס לעריכה
             edit.addEventListener("click", function () {
                 openForm(expense);
             });
@@ -516,6 +519,7 @@ function renderExpenses() {
     renderBalances();
 }
 
+// טופס ריק להוצאה חדשה
 function openNewExpense() {
     loadPageData(function () {
         renderExpenses();
@@ -550,6 +554,7 @@ amount.addEventListener("input", function () {
     refreshShares();
 });
 
+// חלוקה שווה בין המשתתפים
 equalSplitButton.addEventListener("click", function () {
     for (const checkbox of participants.querySelectorAll("input")) {
         checkbox.checked = true;

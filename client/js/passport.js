@@ -1,4 +1,4 @@
-// passport.js - דף תיק הרכב: פרטי הרכב, הערות, מסמכים והיסטוריית טיפולים. הנתונים נשמרים בשרת
+// דף תיק הרכב: פרטי הרכב, הערות, מסמכים והיסטוריית טיפולים
 
 // מי שלא התחבר מועבר לדף ההתחברות
 const user = requireLogin();
@@ -64,7 +64,7 @@ function formatDocumentDate(value) {
     return Number(parts[2]) + " ב" + monthNames[Number(parts[1]) - 1] + " " + parts[0];
 }
 
-// טעינת פרטי הרכב, ההערות, המסמכים והיסטוריית הטיפולים. בסוף נקראת onLoaded
+// טעינת פרטי הרכב, ההערות, המסמכים וההיסטוריה
 function loadData(onLoaded) {
     callServer("GET", "/car", null, function (ok, data) {
         if (!ok) {
@@ -225,7 +225,7 @@ function renderNotes() {
     }
 
     for (const note of notes) {
-        // העתק של התבנית (template) מה-HTML
+        // העתק של התבנית שבדף
         const item = template.content.firstElementChild.cloneNode(true);
         item.querySelector("[data-note-content]").textContent = note.content;
 
@@ -439,6 +439,7 @@ function installVehicleEvents() {
     yearInput.addEventListener("input", validateYear);
     yearInput.addEventListener("change", validateYear);
 
+    // שמירת פרטי הרכב
     vehicleForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = {
@@ -474,6 +475,7 @@ function installVehicleEvents() {
 // טופס הוספת הערה
 function installNoteForm() {
     const noteForm = getElement("vehicle-note-form");
+    // הוספת הערה
     noteForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = { content: valueFrom(noteForm, "noteContent") };
@@ -498,6 +500,7 @@ function installDocumentEvents() {
         }
     });
 
+    // הוספת מסמך
     documentForm.addEventListener("submit", function (event) {
         event.preventDefault();
         let file = null;

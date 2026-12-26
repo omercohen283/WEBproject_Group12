@@ -1,6 +1,6 @@
-// page-helpers.js - פונקציות עזר שמשותפות לדף התחזוקה ולדף תיק הרכב
+// פונקציות עזר משותפות לדף התחזוקה ולדף תיק הרכב
 
-// קיצור ל-document.getElementById
+// קיצור לחיפוש אלמנט לפי המזהה שלו
 function getElement(id) {
     return document.getElementById(id);
 }
@@ -91,7 +91,7 @@ function configureFutureDateInput(input, required) {
     validate();
 }
 
-// מציירת מחדש את האייקונים (ספריית lucide) אחרי שהוספנו אלמנטים לדף
+// מציירת מחדש את האייקונים אחרי שהוספנו אלמנטים לדף
 function refreshIcons() {
     if (window.lucide && window.lucide.createIcons) {
         window.lucide.createIcons();
@@ -124,12 +124,12 @@ function showMessage(message) {
     }
 }
 
-// כפתורי סגירה (X) של טפסים שנפתחים בתוך details: כל כפתור סוגר את ה-details שהוא נמצא בתוכו
+// כפתורי הסגירה של הטפסים הנפתחים: כל כפתור סוגר את הטופס שלו
 function installCloseButtons(parent) {
     const buttons = parent.querySelectorAll("[data-action='close-details']");
     for (const button of buttons) {
         button.addEventListener("click", function () {
-            // עולים מהכפתור למעלה עד שמגיעים לתגית details
+            // עולים מהכפתור למעלה עד שמגיעים לטופס הנפתח
             let element = button.parentNode;
             while (element != null && element.tagName != "DETAILS") {
                 element = element.parentNode;

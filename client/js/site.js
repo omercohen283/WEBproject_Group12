@@ -1,6 +1,7 @@
-// site.js - קוד שמשותף לכל הדפים
+// קוד שמשותף לכל הדפים
 
 
+// יציאה מהחשבון
 function logout() {
     // מוחקים את פרטי הנהג שנשמרו בדפדפן לתצוגה
     localStorage.removeItem("mycar-user");
@@ -71,7 +72,7 @@ function buildConfirmModal() {
     }
 }
 
-// חלונית אישור מחיקה; action רץ רק אחרי אישור
+// חלונית אישור מחיקה - המחיקה רצה רק אחרי אישור
 function askToDelete(kind, name, action) {
     if (confirmModal == null) {
         buildConfirmModal();
@@ -90,7 +91,7 @@ function closeConfirm() {
     }
 }
 
-// מקש Escape סוגר חלונית או טופס פתוח
+// מקש אסקייפ סוגר חלונית או טופס פתוח
 document.addEventListener("keydown", function (event) {
     if (event.key != "Escape") {
         return;

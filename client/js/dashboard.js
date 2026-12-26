@@ -1,5 +1,5 @@
 
-// הגנה על טקסט שהמשתמש מקליד לפני שמכניסים אותו ל-innerHTML
+// הגנה על טקסט שהמשתמש מקליד לפני שמכניסים אותו לדף
 function escapeHtml(text) {
     const helper = document.createElement("div");
     helper.textContent = text;
@@ -17,6 +17,7 @@ function getMakeModel(vehicle) {
 // הנהג שהתחבר. מי שלא התחבר מועבר לדף ההתחברות
 const loggedInUser = requireLogin();
 
+// הצגת שם המשתמש
 function showUserName() {
     if (loggedInUser != null) {
         document.getElementById("user-name").innerHTML = escapeHtml(loggedInUser.name);
@@ -56,6 +57,7 @@ function showCarDetails() {
     document.getElementById("car-kilometers").innerHTML = escapeHtml(String(car.currentMileage)) + " ק\"מ";
 }
 
+// רשימת הנהגים
 function showDrivers() {
     let listContent = "";
 
@@ -112,6 +114,7 @@ function showBalances() {
     });
 }
 
+// שורות היתרות מול כל נהג
 function showBalanceRows(balances) {
     let owedToMe = 0;
     let iOwe = 0;
@@ -238,6 +241,7 @@ function showReminders() {
     });
 }
 
+// התזכורות והטיפולים הקרובים
 function showUpcomingItems(items) {
     let listContent = "";
 
@@ -266,7 +270,7 @@ function showUpcomingItems(items) {
     document.getElementById("upcoming-reminders-list").innerHTML = listContent;
 }
 
-// הצגה והסתרה של טפסים עם display
+// הצגה והסתרה של טפסים
 function toggleElement(elementId) {
     const element = document.getElementById(elementId);
 
@@ -291,7 +295,7 @@ function openVehicleForm() {
 
 // שליחת פרטי הרכב לשרת (השרת בודק שהמשתמש הוא בעל הרכב ושהפרטים תקינים)
 function saveVehicle() {
-    // יצרן ודגם בשדות נפרדים, כמו בתיק הרכב (כדי ש-"Land Rover" לא ייחתך באמצע)
+    // יצרן ודגם בשדות נפרדים, כמו בתיק הרכב
     const make = document.getElementById("make-input").value.trim();
     const model = document.getElementById("model-input").value.trim();
     const year = document.getElementById("year-input").value;

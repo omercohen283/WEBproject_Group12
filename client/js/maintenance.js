@@ -1,4 +1,4 @@
-// maintenance.js - דף התחזוקה: תזכורות וטיפולים. הנתונים נשמרים בשרת
+// דף התחזוקה: תזכורות וטיפולים
 
 // מי שלא התחבר מועבר לדף ההתחברות
 const user = requireLogin();
@@ -9,7 +9,7 @@ let plannedTreatments = [];
 let completedTreatments = [];
 let vehicleMileage = 0;
 
-// טעינת התזכורות, הטיפולים והקילומטראז' הנוכחי של הרכב. בסוף נקראת onLoaded
+// טעינת התזכורות, הטיפולים והקילומטראז' של הרכב
 function loadData(onLoaded) {
     callServer("GET", "/reminders", null, function (ok, data) {
         if (!ok) {
@@ -97,7 +97,7 @@ function renderReminders() {
     }
 
     for (const reminder of reminders) {
-        // העתק של התבנית (template) מה-HTML
+        // העתק של התבנית שבדף
         const item = template.content.firstElementChild.cloneNode(true);
         item.querySelector("[data-reminder-name]").textContent = reminder.type || "תזכורת";
 
@@ -407,14 +407,14 @@ function plannedDateNumber(treatment) {
 
 // קילומטראז' יעד כמספר להשוואה. בלי קילומטראז' (טקסט ריק) נחשב הכי רחוק
 function plannedKilometerNumber(treatment) {
-    // String כדי ש-0 לא ייחשב כמו טקסט ריק
+    // הופכים למחרוזת כדי ש-0 לא ייחשב כמו שדה ריק
     if (String(treatment.plannedKilometer) == "") {
         return Infinity;
     }
     return Number(treatment.plannedKilometer);
 }
 
-// האם טיפול a מוקדם יותר מטיפול b: קודם לפי תאריך, ואם שווה לפי קילומטראז'
+// האם הטיפול הראשון מוקדם יותר מהשני: קודם לפי תאריך, ואם שווה לפי קילומטראז'
 function isEarlier(a, b) {
     const dateA = plannedDateNumber(a);
     const dateB = plannedDateNumber(b);
@@ -510,6 +510,7 @@ function installReminderForm() {
     const reminderForm = getElement("reminder-form");
     configureFutureDateInput(reminderForm.elements.namedItem("reminderDate"), true);
 
+    // הוספת תזכורת
     reminderForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = {
@@ -528,6 +529,7 @@ function installTreatmentForm() {
     const treatmentForm = getElement("treatment-form");
     configureFutureDateInput(treatmentForm.elements.namedItem("plannedDate"), true);
 
+    // הוספת טיפול
     treatmentForm.addEventListener("submit", function (event) {
         event.preventDefault();
         const body = {

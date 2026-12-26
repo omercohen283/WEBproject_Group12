@@ -1,6 +1,6 @@
-// api.js - תקשורת עם השרת, ופרטי הנהג שהתחבר
+// תקשורת עם השרת ופרטי הנהג שהתחבר
 
-// הנהג שהתחבר (נשמר בדפדפן בזמן ההתחברות), או null אם לא התחבר
+// הנהג שהתחבר, נשמר בדפדפן בזמן ההתחברות
 function getLoggedInUser() {
     const text = localStorage.getItem("mycar-user");
     if (text == null) {
@@ -24,7 +24,7 @@ function requireLogin() {
     return user;
 }
 
-// שליחת בקשה לשרת. בסוף נקראת onDone(הצליח, מידע) - המידע הוא התשובה, או {error} אם נכשל
+// שליחת בקשה לשרת. בסוף נקראת הפונקציה שקיבלנו, עם התשובה
 function callServer(method, url, body, onDone) {
     const options = { method: method, headers: {} };
     if (body != null) {

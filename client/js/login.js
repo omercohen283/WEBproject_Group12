@@ -1,6 +1,7 @@
 const loginForm = document.getElementById("login-form");
 const loginMessage = document.getElementById("login-message");
 
+// שליחת טופס ההתחברות
 loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
 

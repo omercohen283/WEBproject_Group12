@@ -2,6 +2,7 @@ const registerForm = document.getElementById("register-form");
 const registerMessage = document.getElementById("register-message");
 const registerDone = document.getElementById("register-done");
 
+// שליחת טופס ההרשמה
 registerForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
