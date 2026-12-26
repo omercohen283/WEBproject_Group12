@@ -281,6 +281,11 @@ function saveExpense(event) {
         error.textContent = "יש למלא שם הוצאה, קטגוריה ותאריך.";
         return;
     }
+    // הוצאה כבר שולמה, ולכן התאריך לא יכול להיות בעתיד (אותה בדיקה יש גם בשרת)
+    if (date.value > myCarData.getTodayText()) {
+        error.textContent = "תאריך ההוצאה לא יכול להיות בעתיד.";
+        return;
+    }
     if (cents == null || cents == 0) {
         amountError.textContent = "יש להזין סכום חיובי (עד מיליון) עם עד שתי ספרות אחרי הנקודה.";
         amount.focus();
