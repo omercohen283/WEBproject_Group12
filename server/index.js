@@ -11,23 +11,23 @@ const { serverError } = require('./handlers/helpers.js');
 const app = express();
 const port = 3000;
 
-// קריאת גוף הבקשה (JSON וטפסים רגילים)
+// קריאת גוף הבקשה
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// קריאת הקוקיז שהדפדפן שולח. בלי זה req.cookies ריק
+// קריאת הקוקיז שהדפדפן שולח
 app.use(cookieParser());
 
-// הגשת קבצי הלקוח (HTML, CSS, JS, תמונות) מתיקיית client
+// הגשת קבצי האתר מתיקיית הלקוח
 app.use(express.static(path.join(__dirname, '..', 'client')));
 
 // Browser: http://localhost:3000/status
-// route בדיקה, רק כדי לראות שהשרת עובד
+// בדיקה שהשרת עובד
 app.get('/status', (req, res) => {
   res.send('Server is running');
 });
 
-// הרשמה, התחברות ויציאה (הרשמה והתחברות נשלחות עם fetch)
+// הרשמה, התחברות ויציאה
 app.post('/register', users.register);
 app.post('/login', users.login);
 app.get('/logout', users.logout);
@@ -64,12 +64,12 @@ app.get('/documents', documents.getDocuments);
 app.post('/documents', documents.addDocument);
 app.delete('/documents/:id', documents.deleteDocument);
 
-// route שלא קיים: תשובה ב-JSON ולא דף HTML
+// נתיב שלא קיים - מחזירים שגיאה
 app.use((req, res) => {
   res.status(404).json({ error: 'הכתובת המבוקשת לא נמצאה.' });
 });
 
-// טיפול בשגיאות (4 פרמטרים = error middleware של Express)
+// טיפול בשגיאות של השרת
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'גוף הבקשה אינו JSON תקין.' });

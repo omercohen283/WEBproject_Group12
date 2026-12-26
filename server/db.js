@@ -10,6 +10,7 @@ const connection = mysql.createConnection({
   allowPublicKeyRetrieval: true
 });
 
+// התחברות למסד
 connection.connect(error => {
   if (error) throw error;
   console.log('Connected to MySQL');
