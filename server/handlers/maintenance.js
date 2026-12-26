@@ -35,7 +35,7 @@ function readId(text) {
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-// קילומטראז' שנשמר במסד: מספר, או NULL אם לא צוין
+// קילומטראז' לשמירה במסד: מספר, או ריק אם לא צוין
 function kilometerOrNull(value) {
   return isEmpty(value) ? null : Number(value);
 }
@@ -57,7 +57,7 @@ function getReminders(req, res) {
   });
 }
 
-// POST /reminders - הוספת תזכורת. התאריך חייב להיות בעתיד
+// הוספת תזכורת - התאריך חייב להיות בעתיד
 function addReminder(req, res) {
   const body = req.body || {};
 
@@ -86,7 +86,7 @@ function addReminder(req, res) {
   });
 }
 
-// PUT /reminders/:id - עדכון תאריך וקילומטראז'. שדה ריק משאיר את הערך הקיים
+// עדכון תזכורת. שדה ריק משאיר את הערך הקיים
 function updateReminder(req, res) {
   const body = req.body || {};
   const reminderId = readId(req.params.id);
@@ -138,7 +138,7 @@ function deleteReminder(req, res) {
 
 // ---------- טיפולים ----------
 
-// GET /treatments - הטיפולים המתוכננים והטיפולים שבוצעו
+// הטיפולים המתוכננים וגם אלה שבוצעו
 function getTreatments(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute(
@@ -173,7 +173,7 @@ function getTreatments(req, res) {
   });
 }
 
-// POST /treatments - הוספת טיפול מתוכנן. התאריך חייב להיות בעתיד
+// הוספת טיפול מתוכנן - התאריך חייב להיות בעתיד
 function addTreatment(req, res) {
   const body = req.body || {};
 
@@ -202,7 +202,7 @@ function addTreatment(req, res) {
   });
 }
 
-// PUT /treatments/:id - עריכת תאריך וקילומטראז' יעד של טיפול מתוכנן.
+// עריכת תאריך וקילומטראז' יעד של טיפול מתוכנן.
 // תאריך ריק משאיר את התאריך הקודם (כמו בתזכורות), קילומטראז' ריק מנקה אותו
 function updateTreatment(req, res) {
   const body = req.body || {};
@@ -242,7 +242,7 @@ function updateTreatment(req, res) {
   });
 }
 
-// PUT /treatments/:id/complete - סימון טיפול מתוכנן כבוצע (עדכון של אותה שורה)
+// סימון טיפול כבוצע (מעדכנים את אותה שורה)
 function completeTreatment(req, res) {
   const body = req.body || {};
   const treatmentId = readId(req.params.id);
@@ -275,7 +275,7 @@ function completeTreatment(req, res) {
   });
 }
 
-// DELETE /treatments/:id - מחיקת טיפול (מתוכנן או שבוצע)
+// מחיקת טיפול
 function deleteTreatment(req, res) {
   const treatmentId = readId(req.params.id);
   if (treatmentId === 0) {

@@ -26,7 +26,7 @@ function checkContent(content) {
   return '';
 }
 
-// GET /notes - הערות הרכב
+// הערות הרכב
 function getNotes(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, content, related_item, date FROM notes WHERE car_id = ? ORDER BY id DESC', [carId], (err, rows) => {
@@ -41,7 +41,7 @@ function getNotes(req, res) {
   });
 }
 
-// POST /notes - הוספת הערה (התאריך נקבע בשרת)
+// הוספת הערה (התאריך נקבע בשרת)
 function addNote(req, res) {
   const body = req.body || {};
 
@@ -62,7 +62,7 @@ function addNote(req, res) {
   });
 }
 
-// PUT /notes/:id - עריכת תוכן ההערה
+// עריכת הערה
 function updateNote(req, res) {
   const body = req.body || {};
   const noteId = readId(req.params.id);

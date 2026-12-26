@@ -1,7 +1,7 @@
 const sql = require('../db.js');
 const { serverError, withDriver, setLoginCookie, COOKIE_NAME } = require('./helpers.js');
 
-// קוד רכב אקראי בן 6 תווים, למשל K3F9QZ
+// קוד רכב אקראי בן 6 תווים
 function makeCarCode() {
   return Math.random().toString(36).slice(2, 8).toUpperCase();
 }
@@ -12,7 +12,7 @@ function saveDriver(res, name, email, password, carId, isOwner, carCode) {
     'INSERT INTO users (name, email, password, car_id, is_owner) VALUES (?, ?, ?, ?, ?)',
     [name, email, password, carId, isOwner],
     (err, result) => {
-      // שני נרשמים עם אותו שם או מייל באותו רגע: ה-UNIQUE במסד עוצר את השני
+      // אם שניים נרשמים עם אותו שם או מייל באותו רגע, המסד עוצר את השני
       if (err && err.code === 'ER_DUP_ENTRY') {
         return res.status(409).json({ error: 'שם המשתמש או המייל כבר תפוסים.' });
       }
@@ -36,7 +36,7 @@ function isValidEmail(email) {
   return email.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-// POST /register - הרשמה. בלי קוד רכב נפתח רכב חדש, עם קוד מצטרפים לרכב קיים
+// הרשמה: בלי קוד רכב נפתח רכב חדש, ועם קוד מצטרפים לרכב קיים
 function register(req, res) {
   const { name, email, password, carCode } = req.body || {};
 
@@ -96,7 +96,7 @@ function register(req, res) {
   });
 }
 
-// POST /login - התחברות לפי מייל וסיסמה
+// התחברות לפי מייל וסיסמה
 function login(req, res) {
   const { email, password } = req.body || {};
 
@@ -112,8 +112,7 @@ function login(req, res) {
     [email.trim().toLowerCase()],
     (err, rows) => {
       if (err) return serverError(res, err);
-      // את הסיסמה משווים ב-JavaScript ולא ב-SQL: המסד לא מבחין בין אותיות גדולות לקטנות,
-      // ו-JavaScript כן ('Abcd' !== 'abcd')
+      // משווים את הסיסמה כאן ולא בשאילתה, כי המסד לא מבחין בין אותיות גדולות לקטנות
       if (rows.length === 0 || rows[0].password !== password) {
         // לא מפרטים מה שגוי, כדי לא לחשוף אילו מיילים קיימים
         return res.status(401).json({ error: 'מייל או סיסמה שגויים.' });
@@ -132,7 +131,7 @@ function login(req, res) {
   );
 }
 
-// GET /drivers - הנהגים של הרכב של המשתמש
+// הנהגים של הרכב
 function getDrivers(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, name, is_owner FROM users WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
@@ -142,7 +141,7 @@ function getDrivers(req, res) {
   });
 }
 
-// GET /logout - יציאה: מוחקים את הקוקי וחוזרים לדף ההתחברות (כמו בהרצאה על Cookies)
+// יציאה: מוחקים את הקוקי וחוזרים לדף ההתחברות
 function logout(req, res) {
   res.clearCookie(COOKIE_NAME);
   res.redirect('/login.html');

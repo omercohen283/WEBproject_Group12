@@ -16,7 +16,7 @@ function readId(text) {
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-// GET /documents - פרטי המסמכים של הרכב
+// פרטי המסמכים של הרכב
 function getDocuments(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, name, type, date, note, is_image, url FROM documents WHERE car_id = ? ORDER BY id', [carId], (err, rows) => {
@@ -34,7 +34,7 @@ function getDocuments(req, res) {
   });
 }
 
-// POST /documents - שמירת פרטי מסמך. הקובץ עצמו לא נשמר בשרת, רק שמו וסוגו
+// שמירת פרטי מסמך. הקובץ עצמו לא נשמר, רק השם והסוג
 function addDocument(req, res) {
   const body = req.body || {};
 
@@ -43,7 +43,7 @@ function addDocument(req, res) {
       return res.status(400).json({ error: 'שם הקובץ חסר או ארוך מדי.' });
     }
 
-    // רק תמונה או PDF. סוג הקובץ נקבע לפי הסיומת
+    // רק תמונה או מסמך, לפי סיומת הקובץ
     const isImage = /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(body.name.trim());
     const isPdf = /\.pdf$/i.test(body.name.trim());
     if (!isImage && !isPdf) {

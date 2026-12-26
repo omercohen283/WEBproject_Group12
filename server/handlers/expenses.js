@@ -85,8 +85,8 @@ function readId(text) {
   return Number.isInteger(id) && id > 0 ? id : 0;
 }
 
-// שמירת החלוקה: שאילתת INSERT לכל משתתף.
-// כשכל השאילתות הסתיימו קוראים ל-done. אם אחת נכשלה, קוראים ל-done עם השגיאה פעם אחת בלבד
+// שמירת החלוקה: שורה חדשה לכל משתתף
+// כשכל השאילתות הסתיימו קוראים לפונקציה שקיבלנו. אם אחת נכשלה, קוראים לה עם השגיאה פעם אחת בלבד
 function saveShares(expenseId, shares, done) {
   const driverIds = Object.keys(shares);
   let left = driverIds.length;
@@ -117,7 +117,7 @@ function getDriverIds(res, carId, callback) {
   });
 }
 
-// GET /expenses - כל ההוצאות של הרכב, כולל החלוקה
+// כל ההוצאות של הרכב, כולל החלוקה
 function getExpenses(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute(
@@ -160,7 +160,7 @@ function getExpenses(req, res) {
   });
 }
 
-// POST /expenses - הוספת הוצאה. השרת בודק הכול מחדש ולא סומך על הלקוח
+// הוספת הוצאה. השרת בודק הכל מחדש ולא סומך על הלקוח
 function addExpense(req, res) {
   const body = req.body || {};
 
@@ -191,7 +191,7 @@ function addExpense(req, res) {
   });
 }
 
-// PUT /expenses/:id - עריכת הוצאה. רק מי שהוסיף אותה יכול לערוך
+// עריכת הוצאה - רק מי שהוסיף אותה
 function updateExpense(req, res) {
   const body = req.body || {};
   const expenseId = readId(req.params.id);
@@ -239,7 +239,7 @@ function updateExpense(req, res) {
   });
 }
 
-// DELETE /expenses/:id - מחיקת הוצאה. רק מי שהוסיף אותה יכול למחוק
+// מחיקת הוצאה - רק מי שהוסיף אותה
 function deleteExpense(req, res) {
   const expenseId = readId(req.params.id);
   if (expenseId === 0) {
@@ -269,7 +269,7 @@ function deleteExpense(req, res) {
   });
 }
 
-// GET /balances - יתרה מול כל נהג אחר. חיובי = חייבים לי, שלילי = אני חייב
+// יתרה מול כל נהג אחר: חיובי = חייבים לי, שלילי = אני חייב
 function getBalances(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute('SELECT id, name FROM users WHERE car_id = ? ORDER BY id', [carId], (err, drivers) => {

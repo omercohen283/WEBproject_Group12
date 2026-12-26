@@ -1,7 +1,7 @@
 const sql = require('../db.js');
 const { serverError, withDriver } = require('./helpers.js');
 
-// GET /car - פרטי הרכב של המשתמש. קוד הרכב מוצג רק לבעלים
+// פרטי הרכב. את קוד הרכב רואה רק הבעלים
 function getCar(req, res) {
   withDriver(req, res, (userId, carId) => {
     sql.execute(
@@ -14,6 +14,7 @@ function getCar(req, res) {
         }
 
         const car = rows[0];
+        // בודקים אם המשתמש הוא בעל הרכב
         const isOwner = car.owner_id === userId;
         res.json({
           make: car.make,
@@ -69,7 +70,7 @@ function checkCar(body) {
   return '';
 }
 
-// PUT /car - עדכון פרטי הרכב. רק בעל הרכב יכול
+// עדכון פרטי הרכב - רק בעל הרכב יכול
 function updateCar(req, res) {
   const body = req.body || {};
 
@@ -78,6 +79,7 @@ function updateCar(req, res) {
       if (err) return serverError(res, err);
       if (rows[0].is_owner !== 1) {
         return res.status(403).json({ error: 'רק בעל הרכב יכול לעדכן את פרטי הרכב.' });
+      // בדיקת הנתונים
       }
 
       const problem = checkCar(body);

@@ -9,13 +9,13 @@ function serverError(res, err) {
 // שם הקוקי שבו נשמר מזהה המשתמש המחובר
 const COOKIE_NAME = 'mycarUser';
 
-// אחרי התחברות או הרשמה מוצלחת: שומרים בדפדפן קוקי עם מזהה המשתמש (כמו בהרצאה על Cookies)
+// אחרי התחברות או הרשמה: שומרים בדפדפן קוקי עם מזהה המשתמש
 function setLoginCookie(res, userId) {
   res.cookie(COOKIE_NAME, String(userId), {
-    httpOnly: true, // ג'אווהסקריפט בדף לא יכול לקרוא או לשנות את הקוקי
-    secure: false, // ב-localhost אין HTTPS. באתר אמיתי שמים true
-    sameSite: 'Strict', // הקוקי לא נשלח מאתרים אחרים (הגנה מ-CSRF)
-    maxAge: 7 * 24 * 60 * 60 * 1000 // 7 ימים במילישניות
+    httpOnly: true,
+    secure: false,
+    sameSite: 'Strict',
+    maxAge: 7 * 24 * 60 * 60 * 1000
   });
 }
 
