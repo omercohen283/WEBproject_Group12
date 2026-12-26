@@ -53,6 +53,10 @@ function register(req, res) {
   if (typeof password !== 'string' || password.length < 4 || password.length > 50) {
     return res.status(400).json({ error: 'הסיסמה חייבת להכיל 4 עד 50 תווים.' });
   }
+  // סיסמה שכולה רווחים לא נחשבת סיסמה
+  if (password.trim() === '') {
+    return res.status(400).json({ error: 'הסיסמה לא יכולה להכיל רק רווחים.' });
+  }
   if (carCode !== undefined && typeof carCode !== 'string') {
     return res.status(400).json({ error: 'קוד הרכב אינו תקין.' });
   }
@@ -104,11 +108,13 @@ function login(req, res) {
   }
 
   sql.execute(
-    'SELECT users.id, users.name, users.car_id, users.is_owner, cars.code FROM users JOIN cars ON cars.id = users.car_id WHERE users.email = ? AND users.password = ?',
-    [email.trim().toLowerCase(), password],
+    'SELECT users.id, users.name, users.password, users.car_id, users.is_owner, cars.code FROM users JOIN cars ON cars.id = users.car_id WHERE users.email = ?',
+    [email.trim().toLowerCase()],
     (err, rows) => {
       if (err) return serverError(res, err);
-      if (rows.length === 0) {
+      // את הסיסמה משווים ב-JavaScript ולא ב-SQL: המסד לא מבחין בין אותיות גדולות לקטנות,
+      // ו-JavaScript כן ('Abcd' !== 'abcd')
+      if (rows.length === 0 || rows[0].password !== password) {
         // לא מפרטים מה שגוי, כדי לא לחשוף אילו מיילים קיימים
         return res.status(401).json({ error: 'מייל או סיסמה שגויים.' });
       }

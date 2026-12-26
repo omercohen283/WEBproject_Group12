@@ -10,6 +10,14 @@ function isRealDate(text) {
   return !isNaN(date) && date.toISOString().slice(0, 10) === text;
 }
 
+// התאריך של היום בפורמט 2026-03-15
+function todayText() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return now.getFullYear() + '-' + month + '-' + day;
+}
+
 // בדיקות תקינות להוצאה. מחזירה הודעת שגיאה, או טקסט ריק אם הכול תקין
 function checkExpense(body, driverIds) {
   if (typeof body.name !== 'string' || body.name.trim() === '') {
@@ -23,6 +31,10 @@ function checkExpense(body, driverIds) {
   }
   if (!isRealDate(body.date)) {
     return 'יש להזין תאריך תקין.';
+  }
+  // הוצאה היא משהו שכבר שולם, ולכן התאריך לא יכול להיות בעתיד
+  if (body.date > todayText()) {
+    return 'תאריך ההוצאה לא יכול להיות בעתיד.';
   }
   if (!Number.isInteger(body.cents) || body.cents <= 0 || body.cents > 100000000) {
     return 'הסכום חייב להיות חיובי, עד מיליון ש"ח.';

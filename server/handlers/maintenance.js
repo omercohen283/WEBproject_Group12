@@ -202,7 +202,8 @@ function addTreatment(req, res) {
   });
 }
 
-// PUT /treatments/:id - עריכת תאריך וקילומטראז' יעד של טיפול מתוכנן (שדה ריק מנקה אותו)
+// PUT /treatments/:id - עריכת תאריך וקילומטראז' יעד של טיפול מתוכנן.
+// תאריך ריק משאיר את התאריך הקודם (כמו בתזכורות), קילומטראז' ריק מנקה אותו
 function updateTreatment(req, res) {
   const body = req.body || {};
   const treatmentId = readId(req.params.id);
@@ -219,14 +220,23 @@ function updateTreatment(req, res) {
     }
 
     sql.execute(
-      'UPDATE treatments SET planned_date = ?, planned_kilometer = ? WHERE id = ? AND car_id = ? AND status = \'planned\'',
-      [isEmpty(body.plannedDate) ? '' : body.plannedDate, kilometerOrNull(body.plannedKilometer), treatmentId, carId],
-      (err, result) => {
+      'SELECT planned_date FROM treatments WHERE id = ? AND car_id = ? AND status = \'planned\'',
+      [treatmentId, carId],
+      (err, rows) => {
         if (err) return serverError(res, err);
-        if (result.affectedRows === 0) {
+        if (rows.length === 0) {
           return res.status(404).json({ error: 'הטיפול המתוכנן לא נמצא.' });
         }
-        res.json({ id: treatmentId });
+
+        const plannedDate = isEmpty(body.plannedDate) ? rows[0].planned_date : body.plannedDate;
+        sql.execute(
+          'UPDATE treatments SET planned_date = ?, planned_kilometer = ? WHERE id = ?',
+          [plannedDate, kilometerOrNull(body.plannedKilometer), treatmentId],
+          (err) => {
+            if (err) return serverError(res, err);
+            res.json({ id: treatmentId });
+          }
+        );
       }
     );
   });
