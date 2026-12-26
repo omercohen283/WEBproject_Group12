@@ -1,4 +1,4 @@
--- יצירת מסד הנתונים והטבלאות של MyCar. מריצים פעם אחת (הנתונים להדגמה נמצאים ב-seed.sql)
+-- יצירת מסד הנתונים והטבלאות. מריצים פעם אחת
 -- קידוד עברית לחיבור הנוכחי
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS mycar CHARACTER SET utf8mb4;
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS cars (
   current_mileage INT NOT NULL DEFAULT 0
 );
 
--- נהג. שם המשתמש ייחודי, וכל נהג שייך לרכב אחד. is_owner = 1 אצל בעל הרכב
+-- נהג. שם המשתמש ייחודי, וכל נהג שייך לרכב אחד
 CREATE TABLE IF NOT EXISTS users (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(30) NOT NULL UNIQUE,
@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS expense_shares (
   PRIMARY KEY (expense_id, user_id)
 );
 
--- תזכורת של הרכב (טסט, ביטוח). תאריך ריק אם לא נקבע, וקילומטראז' ריק (NULL) אם לא נקבע
+-- תזכורת של הרכב (טסט, ביטוח). תאריך וקילומטראז' יכולים להישאר ריקים
 CREATE TABLE IF NOT EXISTS reminders (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   car_id INT NOT NULL,
@@ -56,8 +56,8 @@ CREATE TABLE IF NOT EXISTS reminders (
   kilometer INT NULL
 );
 
--- טיפול. status = 'planned' לטיפול מתוכנן, ו-'completed' אחרי שסימנו אותו כבוצע
--- (סימון כבוצע הוא עדכון של אותה שורה, והעלות נשמרת באגורות)
+-- טיפול מתוכנן או שבוצע. סימון כבוצע מעדכן את אותה שורה
+-- העלות נשמרת באגורות
 CREATE TABLE IF NOT EXISTS treatments (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   car_id INT NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 
 -- מסמך של הרכב. נשמרים רק פרטי המסמך, לא הקובץ עצמו.
--- url מלא רק במסמכי ההדגמה (תמונות שנמצאות בתיקיית images)
+-- הקישור מלא רק במסמכי ההדגמה
 CREATE TABLE IF NOT EXISTS documents (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   car_id INT NOT NULL,
