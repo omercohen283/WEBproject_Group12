@@ -87,8 +87,8 @@ npm start
 | שם | מייל | תפקיד |
 |---|---|---|
 | מיקה | mika@mycar.com | בעלת הרכב |
-| עומר | omer@mycar.com | נהג |
-| טליה | talia@mycar.com | נהג |
+| עומר | omer@mycar.com | נהגת |
+| טליה | talia@mycar.com | נהגת |
 
 ההתחברות היא עם מייל וסיסמה.
 
