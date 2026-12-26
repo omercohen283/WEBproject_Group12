@@ -1,9 +1,8 @@
 const mysql = require('mysql2');
 const dbConfig = require('./db.config.js');
 
-// מאגר חיבורים (pool) למסד הנתונים, כל הקבצים בשרת משתמשים בו.
-// טרנזקציה לוקחת חיבור משלה, כדי שבקשות אחרות לא ייכנסו לתוכה
-const pool = mysql.createPool({
+// חיבור אחד למסד הנתונים, כל הקבצים בשרת משתמשים בו (כמו בדוגמאות של הקורס)
+const connection = mysql.createConnection({
   host: dbConfig.HOST,
   user: dbConfig.USER,
   password: dbConfig.PASSWORD,
@@ -11,10 +10,8 @@ const pool = mysql.createPool({
   allowPublicKeyRetrieval: true
 });
 
-// בדיקה שהחיבור עובד כשהשרת עולה
-pool.getConnection((error, connection) => {
+connection.connect(error => {
   if (error) throw error;
   console.log('Connected to MySQL');
-  connection.release();
 });
-module.exports = pool;
+module.exports = connection;
